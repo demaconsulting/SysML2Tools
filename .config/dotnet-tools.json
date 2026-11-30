@@ -73,7 +73,7 @@
       "rollForward": false
     },
     "demaconsulting.canvasnet.tool": {
-      "version": "0.2.0-beta.13",
+      "version": "0.2.0-beta.16",
       "commands": [
         "canvasnet"
       ],
@@ -101,7 +101,7 @@
       "rollForward": false
     },
     "demaconsulting.docdown.tool": {
-      "version": "0.3.0-beta.7",
+      "version": "0.3.0-beta.8",
       "commands": [
         "docdown"
       ],
