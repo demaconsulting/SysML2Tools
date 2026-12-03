@@ -122,7 +122,7 @@ its code path beyond the identical `LayoutGraph`/`LayoutGraphNode` construction 
    `LayoutEngine.Layout(graph)`.
 5. Reads the tree's `LayoutBox` nodes into `Rects` and `LayoutLine` nodes into `EdgePolylines`
    exactly as `Place` does.
-6. Collects every `LayoutPort` of the tree. The engine (0.3.0-beta.4) emits one placed port per edge end even
+6. Collects every `LayoutPort` of the tree. The engine emits one placed port per edge end even
    for a shared graph port, each repeating the label, so the first placed port of each distinct
    `LayoutPort.SourcePort` (compared by reference) keeps its label and the others have `ExternalLabel` and
    `InternalLabel` cleared: a declared port is named once.

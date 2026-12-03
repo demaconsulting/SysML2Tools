@@ -11,11 +11,11 @@ system is, *why* it exists, *where its files are*, or *what it depends on*.
 
 ## Prerequisites
 
-`sysml2tools` (minimum 0.3.0-beta.7) is a local .NET tool
-pinned in `.config/dotnet-tools.json`. Restore it once per session:
+This repository builds `sysml2tools` itself, so run the tool built from this repository's source
+rather than an installed release. `dotnet run` builds it on first use:
 
 ```pwsh
-dotnet tool restore
+dotnet run --project src/DemaConsulting.SysML2Tools.Tool -c Release -f net10.0 -- --version
 ```
 
 ## Model Layout
@@ -37,7 +37,7 @@ Always pass every model file as one quoted glob: `'docs/sysml2/**/*.sysml'`.
 1. **Discover the system(s)** — never assume a fixed name:
 
    ```pwsh
-   dotnet sysml2tools query list --kind "part def" 'docs/sysml2/**/*.sysml'
+   dotnet run --project src/DemaConsulting.SysML2Tools.Tool -c Release -f net10.0 -- query list --kind "part def" 'docs/sysml2/**/*.sysml'
    ```
 
 2. **Describe an item** — its purpose (`doc`), children, and every artifact location
@@ -45,7 +45,7 @@ Always pass every model file as one quoted glob: `'docs/sysml2/**/*.sysml'`.
    `requirementFiles` lines):
 
    ```pwsh
-   dotnet sysml2tools query describe -e {QualifiedName} 'docs/sysml2/**/*.sysml'
+   dotnet run --project src/DemaConsulting.SysML2Tools.Tool -c Release -f net10.0 -- query describe -e {QualifiedName} 'docs/sysml2/**/*.sysml'
    ```
 
    `-e` takes the declared name (`{SystemName}_{UnitName}::{UnitName}`) or a facade path
@@ -59,7 +59,7 @@ Always pass every model file as one quoted glob: `'docs/sysml2/**/*.sysml'`.
    with `query requirements`; search with `query find --name`.
 
 For every verb, option, and output format (`--format json` for machine output), run
-`dotnet sysml2tools help model-queries` or `dotnet sysml2tools help query {verb}`.
+the `help model-queries` or `help query {verb}` command with the same `dotnet run` prefix.
 
 ## Fallback
 
@@ -74,5 +74,5 @@ artifact-location metadata) in the same change, per `sysml2-modeling.md`.
 Before committing changes to any `.sysml` file:
 
 ```pwsh
-dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'
+pwsh ./lint.ps1 -Check sysml2tools
 ```

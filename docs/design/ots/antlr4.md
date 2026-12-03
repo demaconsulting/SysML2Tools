@@ -1,7 +1,7 @@
 ## ANTLR4
 
 This document describes the integration and usage design for the `ANTLR4` OTS software item
-(`Antlr4.Runtime.Standard` 4.13.1).
+(`Antlr4.Runtime.Standard`, at the version pinned in the Language project file).
 
 ### Purpose
 
@@ -18,7 +18,7 @@ dispatching syntax errors to registered error listeners.
 - `CommonTokenStream` — bridges the lexer to the parser by buffering the token sequence produced
   by `SysMLv2Lexer`.
 - Generated lexer class `SysMLv2Lexer` and generated parser class `SysMLv2Parser` — produced from
-  the grammar files using `antlr-4.13.1-complete.jar` and committed under `Parser/Antlr/`.
+  the grammar files using the ANTLR complete jar named in `Grammar/README.md` and committed under `Parser/Antlr/`.
 - `IAntlrErrorListener<IToken>` — interface implemented by `SysmlDiagnosticListener` to receive
   parser syntax errors.
 - `IAntlrErrorListener<int>` — interface implemented by `SysmlDiagnosticListener` to receive
@@ -28,11 +28,11 @@ dispatching syntax errors to registered error listeners.
 
 The grammar files (`Grammar/SysMLv2Lexer.g4` and `Grammar/SysMLv2Parser.g4`) are the
 authoritative source. The generated C# files are produced by running
-`antlr-4.13.1-complete.jar` as documented in `Grammar/README.md` and committed to the
+the ANTLR complete jar as documented in `Grammar/README.md` and committed to the
 `Parser/Antlr/` folder. The generated files must not be manually edited. The jar and a JDK are
 needed only to regenerate the parser; neither is committed or required to build the solution
 (`Grammar/README.md` documents the regeneration with a portable JDK and the jar kept outside the
-repository, and how to confirm the generated header reports ANTLR 4.13.1).
+repository, and how to confirm that the generated header reports the ANTLR version matching the runtime package).
 
 At runtime the integration sequence is as follows:
 

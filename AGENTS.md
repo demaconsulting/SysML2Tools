@@ -154,8 +154,11 @@ Full lint compliance is a **pre-PR step**: invoke the lint-fix agent once before
 
 ## CI Quality Tools
 
-CI runs `lint.ps1 -All` which checks: lintmark, textlint, yamllint, dotnet format,
-reqstream, versionmark, reviewmark, and sysml2tools.
+`lint.ps1 -All` checks: lintmark, textlint, yamllint, dotnet format, reqstream, versionmark, reviewmark, and
+sysml2tools. The sysml2tools check builds and runs this repository's own tool (never a pinned release), so CI runs it
+in the build-docs job on the tool installed from the built package, after the tests and self-validation pass; the
+quality-checks job runs the other checks. To run the tool by hand, use
+`dotnet run --project src/DemaConsulting.SysML2Tools.Tool -c Release -f net10.0 -- <arguments>`.
 
 # Efficient Validation (ALL Agents)
 

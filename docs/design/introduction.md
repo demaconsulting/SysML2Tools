@@ -35,8 +35,8 @@ The following topics are out of scope:
 The runtime OTS software items whose integration design is covered are ANTLR4,
 DemaConsulting.Rendering, FileSystemGlobbing, HelpCards, and TestResults. The OTS tools are ApiMark,
 BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
-SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit, and YamlLint. The previous SysML2Tools release,
-which lints and renders this model, is also covered.
+SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit, and YamlLint. The architecture model is linted
+and rendered by the SysML2Tools tool built from this repository, which is not modeled as a dependency of itself.
 
 ## Software Structure
 
@@ -210,7 +210,7 @@ in native graphics binaries. The `IRenderer` interface is the extension point.
 any user files are parsed. Single-file input is the degenerate case of a multi-file
 workspace; there is no single-file mode.
 
-**CanvasNet over ImageSharp.** CanvasNet is MIT-licensed. ImageSharp v2+ uses the
+**CanvasNet over ImageSharp.** CanvasNet is MIT-licensed. Current ImageSharp releases use the
 Six Labors Split License which imposes obligations on commercial library consumers.
 CanvasNet is a pure-managed library with no native asset requirement, so this
 constraint no longer applies to tool or library consumers.

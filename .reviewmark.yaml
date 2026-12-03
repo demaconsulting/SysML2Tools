@@ -1126,13 +1126,6 @@ reviews:
       - "docs/design/ots/tools/sonarmark.md"
       - "docs/verification/ots/tools/sonarmark.md"
 
-  - id: OTS-SysML2Tools
-    title: Review of SysML2Tools OTS verification evidence
-    paths:
-      - "docs/reqstream/ots/sysml2tools.yaml"
-      - "docs/design/ots/sysml2tools.md"
-      - "docs/verification/ots/sysml2tools.md"
-
   - id: OTS-VersionMark
     title: Review of VersionMark OTS verification evidence
     paths:

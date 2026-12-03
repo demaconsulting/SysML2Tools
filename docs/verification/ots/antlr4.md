@@ -1,8 +1,8 @@
 ## ANTLR4 Verification
 
-This document provides the verification evidence for the ANTLR4 OTS software item
-(`Antlr4.Runtime.Standard` 4.13.1). Requirements for this OTS item are defined in the ANTLR4
-OTS Software Requirements document.
+This document provides the verification evidence for the ANTLR4 OTS software item (`Antlr4.Runtime.Standard`, at the
+version pinned in the Language project file). Requirements for this OTS item are defined in the ANTLR4 OTS Software
+Requirements document.
 
 ### Required Functionality
 

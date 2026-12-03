@@ -18,6 +18,9 @@
 #                                             checks whose inputs changed
 #   Add -DryRun to any scope to print which checks would run without running them.
 #   With no arguments the usage text is printed and the script exits 1 (a scope must be chosen).
+#   The sysml2tools check builds and runs this repository's own SysML2Tools tool
+#   (src/DemaConsulting.SysML2Tools.Tool), never a pinned release. When SYSML2TOOLS_EXE is set (CI sets
+#   it to the tool installed from the built package), that executable is run instead of building.
 #
 # EXTENSION POINTS:
 #   Search for "[PROJECT-SPECIFIC]" comments to find the designated locations
@@ -69,7 +72,7 @@ $checks = [ordered]@{
     reqstream   = @{ Title = 'reqstream';        Skip = 'no requirements files changed' }
     versionmark = @{ Title = 'versionmark';      Skip = '.versionmark.yaml not changed' }
     reviewmark  = @{ Title = 'reviewmark';       Skip = 'no reviewed files changed' }
-    sysml2tools = @{ Title = 'sysml2tools';      Skip = 'no SysML2 model files changed' }
+    sysml2tools = @{ Title = 'sysml2tools';      Skip = 'no SysML2 model or tool build input changed' }
     format      = @{ Title = 'dotnet format';    Skip = 'no C# or project files changed' }
 }
 
@@ -150,8 +153,10 @@ if ($Changed) {
         # ReviewMark: its definition and the files its 'needs-review' patterns track
         $inputsChanged.reviewmark = $toolManifest -or (Test-AnyMatch $files "^\.reviewmark\.yaml$|$(Get-ReviewMarkPattern)")
 
-        # SysML2Tools: the architecture model
-        $inputsChanged.sysml2tools = $toolManifest -or (Test-AnyMatch $files '^docs/sysml2/')
+        # SysML2Tools: the architecture model, and the whole input chain of this repository's own tool that lints
+        # it: the Tool project and its transitive ProjectReferences (Core, Stdlib, Language), StdlibGen (which
+        # regenerates the Stdlib resource before the tool is built), and global.json (the SDK that builds them)
+        $inputsChanged.sysml2tools = Test-AnyMatch $files '^docs/sysml2/|^src/DemaConsulting\.SysML2Tools\.(Tool|Core|Language|Stdlib)/|^src/Tools/StdlibGen/|^global\.json$'
 
         # dotnet format: the changed .cs files only, or everything when project or build configuration changed
         $formatScope = Get-DotnetFormatScope $files
@@ -203,7 +208,7 @@ $lintError = $false
 # --- DOTNET TOOLS RESTORE ---
 # Restores the local dotnet tools; required by YamlLint, TextLint, LintMark, and the compliance tools.
 $skipDotnetTools = $true
-if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.reqstream -or $run.versionmark -or $run.reviewmark -or $run.sysml2tools) {
+if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.reqstream -or $run.versionmark -or $run.reviewmark) {
     $skipDotnetTools = $false
     dotnet tool restore > $null
     if ($LASTEXITCODE -ne 0) { $lintError = $true; $skipDotnetTools = $true }
@@ -281,13 +286,43 @@ if ($run.reviewmark) {
 
 if ($run.sysml2tools) {
     Write-Host "Linting: sysml2tools..."
-    # [PROJECT-SPECIFIC] SysML2 architecture model validation.
+    # [PROJECT-SPECIFIC] SysML2 architecture model validation with this repository's own SysML2Tools tool:
+    # the executable named by SYSML2TOOLS_EXE (CI: the tool installed from the built package), otherwise the
+    # tool built here from source (Release, net10.0) and run from its dll. Before that build, the
+    # pre-compiled stdlib.json.gz resource is regenerated with StdlibGen, the same step build.ps1 runs
+    # first (Update-StdlibResource), so a fresh checkout or a stdlib change lints with a correct tool.
     # --strict-unresolved reports unresolved references as errors (non-zero exit code). Other
     # diagnostics, such as duplicate root packages or import cycles, are still only warnings that
     # do not change the exit code, so the output is captured and any remaining warning line also
     # fails lint: the model must lint with zero errors and zero warnings.
-    if (-not $skipDotnetTools -and (Test-Path docs/sysml2)) {
-        $sysmlOutput = dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml' 2>&1 | ForEach-Object { "$_" }
+    $sysmlCommand = @()
+    if ($env:SYSML2TOOLS_EXE) {
+        $sysmlCommand = @($env:SYSML2TOOLS_EXE)
+    } else {
+        $sysmlProject = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Tool'
+        $stdlibDir = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Stdlib/Stdlib'
+        $stdlibOutput = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Stdlib/Resources/stdlib.json.gz'
+        $stdlibGenProject = Join-Path $PSScriptRoot 'src/Tools/StdlibGen/StdlibGen.csproj'
+        $stdlibOutputText = dotnet run --project $stdlibGenProject --configuration Release -- --stdlib-dir $stdlibDir --output $stdlibOutput 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            # Never build the tool against a stale or missing resource
+            $stdlibOutputText | Write-Host
+            Write-Host "Error: stdlib.json.gz could not be regenerated with StdlibGen."
+            $lintError = $true
+        } else {
+            $buildOutput = dotnet build $sysmlProject -c Release -f net10.0 --nologo -v quiet 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                $buildOutput | Write-Host
+                Write-Host "Error: the SysML2Tools tool could not be built."
+                $lintError = $true
+            } else {
+                $sysmlCommand = @('dotnet', (Join-Path $sysmlProject 'bin/Release/net10.0/DemaConsulting.SysML2Tools.dll'))
+            }
+        }
+    }
+    if ($sysmlCommand.Count -gt 0 -and (Test-Path docs/sysml2)) {
+        $sysmlArgs = @($sysmlCommand | Select-Object -Skip 1) + @('lint', '--strict-unresolved', 'docs/sysml2/**/*.sysml')
+        $sysmlOutput = & $sysmlCommand[0] @sysmlArgs 2>&1 | ForEach-Object { "$_" }
         $sysmlExit = $LASTEXITCODE
         $sysmlOutput | Write-Host
         if ($sysmlExit -ne 0) { $lintError = $true }

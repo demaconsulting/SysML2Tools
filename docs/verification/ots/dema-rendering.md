@@ -24,11 +24,10 @@ SysML2Tools relies on the family to lay a graph of sized nodes and directed edge
 boxes and routed orthogonal connectors, honor the requested layout direction (including a
 top-to-bottom flow, cascaded to every nested container scope), pack container regions, route
 connectors around the boxes it places, and render a layout tree to both SVG and PNG. It also relies
-on the following features introduced by version 0.3.0-beta.3 of the family, in addition to the
-cross-hierarchy edges of version 0.3.0-beta.2 (an edge declared on an ancestor graph scope is routed
-between the nested endpoint nodes themselves), and the cross-hierarchy ordering of version 0.3.0-beta.5
-(the contents of a layered container are ordered by the relationships that leave it, accepted only when
-the routed connectors cross less):
+on the cross-hierarchy edges of the family (an edge declared on an ancestor graph scope is routed
+between the nested endpoint nodes themselves), its cross-hierarchy ordering (the contents of a layered
+container are ordered by the relationships that leave it, accepted only when the routed connectors
+cross less), and the following features:
 
 - the per-node `BoxAppearance` (outline style, name style, folder-title placement) carried from the
   graph node to the placed box and drawn by both renderers (dashed reference usages, italic abstract
@@ -41,33 +40,30 @@ the routed connectors cross less):
   algorithm overrides that survive the `auto` meta-algorithm's split into connected and unconnected
   groups.
 
-Version 0.3.0-beta.3 of the family adds the SysML v2 notation primitives that the State Transition
+The family also provides the SysML v2 notation primitives that the State Transition
 and Action Flow views rely on: thick fork and join bars (`BadgeShape.ThickHorizontalBar`), the
 crossed-circle terminate badge (`BadgeShape.CrossedCircle`), the send and accept corner icons on a
 box (`BoxCornerIcon`), obstacle-aware connector label placement (`ConnectorLabelPlacer`), and the
-`LayoutGraphEdge.TargetEnd` end decoration that sizes the final approach of a back edge. It also adds the
+`LayoutGraphEdge.TargetEnd` end decoration that sizes the final approach of a back edge. It also provides the
 rounded, keyword-carrying lifeline header (`LayoutLifeline.Keyword`, `HeaderShape`, and `HeaderAppearance`,
 with `BoxMetrics.LifelineHeaderHeight`) that the Sequence view relies on.
 
-Version 0.3.0-beta.4 of the family adds the SysML v2
+The family provides the SysML v2
 port and connector end notation that the Interconnection view relies on: the
 `PortAppearance` of a graph port (direction arrow, outlined glyph, dashed reference outline, and outward
 `name : Type` label placement) and `LineEndLabel` end labels (role name above and multiplicity below the
 line end) on graph edges and layout lines. It also
 aligns the ports that several edges share on one box face straight, so the connectors between such
-boxes no longer end with a small bend.
+boxes do not end with a small bend.
 
-Version 0.3.0-beta.7 of the family (the minimum version SysML2Tools builds against) has code unchanged
-from 0.3.0-beta.6, which makes the routing of
-connectors across nested containers scale to very large packages without changing the API SysML2Tools
-drives: it routes a scope too large for the full effort with a reduced, deterministic work budget (never a
-time limit), so the OMG Annex A SimpleVehicleModel renders in seconds instead of never finishing, and it
-reports the reduced effort as a "work limit" entry in `LayoutTree.Warnings`.
+The version of the family that SysML2Tools builds against (pinned in the project files) makes the routing of connectors
+across nested containers scale to very large packages: it routes a scope too large for the full effort with a reduced,
+deterministic work budget (never a time limit), so the OMG Annex A SimpleVehicleModel renders in seconds instead of
+never finishing, and it reports the reduced effort as a "work limit" entry in `LayoutTree.Warnings`.
 
-Version 0.3.0-beta.5 of the family improves layout
-quality without changing the API SysML2Tools drives: it orders a container's interior by its
-cross-hierarchy partners (so the General View no longer orders a folder's items itself), honors
-`CoreOptions.LayerSpacing` as the corridor floor (default 70 px, the value the engine used before),
+The family also orders a container's interior by its
+cross-hierarchy partners (so the General View does not order a folder's items itself), honors
+`CoreOptions.LayerSpacing` as the corridor floor (default 70 px),
 sizes containers tightly, packs isolated nodes into free space under the automatic algorithm, and keeps
 at least 16 px between port anchors when it re-routes a connector.
 

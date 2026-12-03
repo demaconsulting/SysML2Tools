@@ -169,7 +169,7 @@ dotnet test --collect "XPlat Code Coverage"
 
 ```bash
 # Run self-validation tests
-dotnet run --project src/DemaConsulting.SysML2Tools \
+dotnet run --project src/DemaConsulting.SysML2Tools.Tool \
   --configuration Release --framework net10.0 --no-build -- --validate
 ```
 
@@ -220,9 +220,11 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
   read alike. State the result when it matters with `exit:` (default 0) and `expect:`, a short fragment that must
   appear somewhere in the console output; `expect` cannot check a file that the command writes. Keep each
   `description` to about 50 characters.
-- **Getting started.** Say how to install the tool for CI: the .NET version it needs (from `TargetFramework`), a
-  local tool manifest, and the global install as the alternative. The CI example must be a complete GitHub Actions
-  steps snippet (`language: yaml`) with `actions/setup-dotnet` for that .NET version, `dotnet tool restore`, and a
+- **Getting started.** This card is for downstream users, who install the released tool in their own repositories;
+  this repository does not follow it, because it lints its model with the tool it builds (see *Linting* below). Say
+  how users install the tool for CI: the .NET version it needs (from `TargetFramework`), a local tool manifest, and
+  the global install as the alternative. The CI example must be a complete GitHub Actions steps snippet
+  (`language: yaml`) with `actions/setup-dotnet` for that .NET version, `dotnet tool restore`, and a
   `dotnet sysml2tools` step that lints the model; prose alone is not enough. Mark the install and CI examples as
   `snippet` examples so that the example runner does not run them.
 - **Input files.** Show complete files only for formats that users author, such as the sample model of the
@@ -270,6 +272,11 @@ pwsh ./lint.ps1 -All
 ```
 
 Run `pwsh ./lint.ps1 -Help` (or `fix.ps1`, `build.ps1`) for all switches; each script requires a scope.
+
+The `sysml2tools` check lints the architecture model under `docs/sysml2/` with the SysML2Tools tool built from this
+repository, never a pinned release: `lint.ps1` builds `src/DemaConsulting.SysML2Tools.Tool` and runs it. In CI the
+check runs in the build-docs job, on the tool installed from the package that the build job produced, once the tests
+and self-validation have passed; the same tool renders the design diagrams.
 
 ### 3. Code Coverage
 

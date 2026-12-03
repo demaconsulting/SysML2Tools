@@ -303,7 +303,7 @@ the B5 threshold is 20 % of the canvas.
 | `ChargerGeneralView` | 550×410 | 5 | 100 px (208 px) | 27.4 % |
 | `VehicleTypingGeneralView` | 605×554 | 7 | 100 px (150 px) | 19.1 % (46.8 % with the nested frames) |
 
-The rows are re-measured on rendering engine 0.3.0-beta.5, which sizes containers tightly.
+The rows are measured with the rendering engine pinned in the project files, which sizes containers tightly.
 
 Before the placement of the unconnected definitions, the quadcopter view was 1959×1308 px with a 460 px
 empty square and a leaf share of 17.6 %; the result above is therefore a pass of B4 and B5, checked on
@@ -351,7 +351,7 @@ Owner waivers and limits. The following results do not meet the checklist and ar
 caused by the layout engine and not hand-tuned (the engine items are in `ROADMAP.md`):
 
 - W1, `VehiclePackagesGeneralView`: one residual crossing (B4 is now met: 116 px against a limit of 150 px,
-  where it was 172 px before the engine sized containers tightly in 0.3.0-beta.5). The
+  where it was 172 px before the engine sized containers tightly). The
   tall portrait follows from `Hybrid` (in `Body`) specializing `Engine` (in `Powertrain`): the engine
   places a folder's externally connected single box after the connected group whatever the declaration
   order, and ordering the folder items by the partner's vertical position does not change the picture.
@@ -386,7 +386,7 @@ at the other end, so a source port at the middle of `Motor` and a target port 3.
 route with a 3.4 px bar. The effect needs no reversed edge and no code of this strategy: a plain graph of
 three boxes (`U` above `M` above `I`, edges `U` to `M`, `M` to `I`, and the long edge `U` to `I`, all
 declared top-down, sizes of the gallery model) laid out with `DemaConsulting.Rendering.Layout`
-0.3.0-beta.3 gives steps of 2.6, 2.6, 0.4, and 0.5 px. The renderer shortens the corner radius to the step, so
+gives steps of 2.6, 2.6, 0.4, and 0.5 px. The renderer shortens the corner radius to the step, so
 the step reads as a tiny S-bend. Aligning those ports needs engine support (ROADMAP, rendering engine
 items). In `VehiclePackagesGeneralView` (left face) and
 `VehicleTypingGeneralView` (right face), one typing connector enters `Engine` through a side face

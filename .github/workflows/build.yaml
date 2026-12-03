@@ -83,9 +83,12 @@ jobs:
       # This section runs the linting and quality checks for the project.
       # Downstream projects: Add any additional quality check steps here.
 
+      # Every lint check except sysml2tools: that check runs this repository's own SysML2Tools tool,
+      # so it runs in build-docs on the tool installed from the built package, after the build job's
+      # tests and the integration-test job's self-validation have passed.
       - name: Run linters
         shell: pwsh
-        run: ./lint.ps1 -All
+        run: ./lint.ps1 -Check yamllint,textlint,lintmark,reqstream,versionmark,reviewmark,format
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
@@ -470,6 +473,31 @@ jobs:
       - name: Restore Tools
         run: dotnet tool restore
 
+      # === INSTALL THE BUILT SYSML2TOOLS ===
+      # The architecture model is linted and rendered with the SysML2Tools tool this run built, never a
+      # pinned release. This job runs after the build job's tests and the integration-test job's
+      # self-validation have passed, so the tool used here is the one that will be released.
+
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-windows-latest
+          path: packages
+
+      - name: Install the built SysML2Tools
+        shell: bash
+        run: |
+          TOOL_DIR="${RUNNER_TEMP}/sysml2tools-tool"
+          dotnet tool install --tool-path "${TOOL_DIR}" \
+            --add-source packages \
+            --version ${{ inputs.version }} \
+            DemaConsulting.SysML2Tools.Tool
+          echo "SYSML2TOOLS_EXE=${TOOL_DIR}/sysml2tools.exe" >> "${GITHUB_ENV}"
+
+      - name: Lint the SysML2 model with the built SysML2Tools
+        shell: pwsh
+        run: ./lint.ps1 -Check sysml2tools
+
       # === CAPTURE TOOL VERSIONS ===
       # This section captures the versions of all tools used in the build process.
       # Downstream projects: Add any additional tools to capture here.
@@ -482,7 +510,7 @@ jobs:
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
             dotnet git pandoc weasyprint sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert canvasnet textlint lintmark sysml2tools docdown
+            buildmark versionmark reviewmark fileassert canvasnet textlint lintmark docdown
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -748,16 +776,10 @@ jobs:
         shell: bash
         run: mkdir -p docs/design/generated
 
-      - name: Run SysML2Tools self-validation
-        run: >
-          dotnet sysml2tools
-          --validate
-          --results artifacts/sysml2tools-self-validation.trx
-
       - name: Render Software Structure diagrams with SysML2Tools
         shell: pwsh
         run: >
-          dotnet sysml2tools render --strict-unresolved
+          & $env:SYSML2TOOLS_EXE render --strict-unresolved
           --output docs/design/generated --format svg
           'docs/sysml2/common/**/*.sysml'
           'docs/sysml2/model/**/*.sysml'

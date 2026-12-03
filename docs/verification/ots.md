@@ -24,8 +24,8 @@ Internal OTS design is out of scope; only integration and usage evidence is docu
 - HelpCards (*help-cards.md*) — built-in help library
 - TestResults (*test-results.md*) — TRX and JUnit results writer
 
-The previous SysML2Tools release, which lints and renders the architecture model, is the
-repository's own package; its evidence is in *sysml2tools.md*.
+The architecture model is linted and rendered by the SysML2Tools tool built from this repository, which is
+verified by the repository's own tests and self-validation rather than as an OTS item.
 
 ## OTS Tools
 

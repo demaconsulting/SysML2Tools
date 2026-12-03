@@ -1156,13 +1156,13 @@ because a connector is not a reference.
 > deliberately add `--include-connections`, which now reports them correctly rolled up to their
 > owning part.
 >
-> **Upgrade note — connection-aware depth changed since `0.2.0-beta.1`.** In `0.2.0-beta.1`,
+> **Upgrade note — connection-aware depth changed.** In earlier releases,
 > `--include-connections` followed at most **one** connector per traversal path unless you
 > supplied `--walk-depth`, so leaving `--walk-depth` off silently meant "one hop" for connectors
 > while meaning "unlimited" for references. `--walk-depth` is now the single depth control and
 > counts every relationship equally, so `--include-connections` with no `--walk-depth` now
 > follows a connector chain all the way to its end. A command you have not changed may therefore
-> report **more** rows than it did in `0.2.0-beta.1`. There is no longer an exact equivalent of
+> report **more** rows than it did in those releases. There is no longer an exact equivalent of
 > the old behavior, because the one-hop bound applied to connectors only while references stayed
 > unlimited; pass the proximity you actually want instead, such as `--walk-depth 1` for immediate
 > neighbors of every kind.

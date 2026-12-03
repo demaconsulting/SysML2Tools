@@ -6,7 +6,7 @@
 sections:
   - title: Program Unit Requirements
     requirements:
-      - id: Template-Program-Version
+      - id: SysML2Tools-Program-Version
         title: The Program class shall support -v and --version flags to display version information.
         justification: |
           Users need to quickly identify the version of the tool they are using for
@@ -16,7 +16,7 @@ sections:
           - Program_Run_WithShortVersionFlag_DisplaysVersion
           - Program_Version_ReturnsNonEmptyString
 
-      - id: Template-Program-Help
+      - id: SysML2Tools-Program-Help
         title: The Program class shall support -?, -h, and --help flags to display usage information.
         justification: |
           Users need access to command-line usage documentation without requiring
@@ -28,7 +28,7 @@ sections:
           - Program_Run_WithShortHelpFlag_DisplaysUsage
           - Program_Run_WithQuestionMarkFlag_DisplaysUsage
 
-      - id: Template-Program-Validate
+      - id: SysML2Tools-Program-Validate
         title: The Program class shall support --validate flag to invoke the self-validation framework.
         justification: |
           Provides a built-in mechanism to verify the tool is functioning correctly
@@ -36,7 +36,7 @@ sections:
         tests:
           - Program_Run_WithValidateFlag_RunsValidation
 
-      - id: Template-Program-HelpCommand
+      - id: SysML2Tools-Program-HelpCommand
         title: >-
           The Program class shall answer the `help` command before the command-line options are
           parsed and return its exit code.
@@ -47,7 +47,7 @@ sections:
         tests:
           - Program_Main_WithHelpVerb_PrintsHelpIndex
 
-      - id: Template-Program-HelpFooter
+      - id: SysML2Tools-Program-HelpFooter
         title: The Program class shall end its usage information with a pointer to the help command.
         justification: |
           The short usage text stays short and still tells a reader where the help topics
@@ -55,7 +55,7 @@ sections:
         tests:
           - Program_Run_WithHelpFlag_DisplaysUsageInformation
 
-      - id: Template-Program-ExitCode
+      - id: SysML2Tools-Program-ExitCode
         title: The Program class shall return a non-zero exit code on failure.
         justification: |
           Callers (scripts, CI/CD pipelines) must be able to detect failure conditions
@@ -63,7 +63,7 @@ sections:
         tests:
           - Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode
 
-      - id: Template-Program-ExpectedErrors
+      - id: SysML2Tools-Program-ExpectedErrors
         title: >-
           The Program class shall report a failure caused by arguments, files, or input data as
           a single `Error:` line on standard error and return exit code 1.

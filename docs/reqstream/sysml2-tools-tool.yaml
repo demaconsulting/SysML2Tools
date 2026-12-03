@@ -10,7 +10,7 @@
 sections:
   - title: System-Level Requirements
     requirements:
-      - id: Template-System-Version
+      - id: SysML2Tools-System-Version
         title: The tool shall display version information when the version flag is provided.
         tags: [system]
         justification: |
@@ -18,12 +18,12 @@ sections:
           troubleshooting and compatibility verification. The version display must
           work from a standard dotnet invocation without additional configuration.
         children:
-          - Template-Program-Version
-          - Template-Cli-Version
+          - SysML2Tools-Program-Version
+          - SysML2Tools-Cli-Version
         tests:
           - SysML2Tools_VersionFlag_Provided_OutputsVersion
 
-      - id: Template-System-Help
+      - id: SysML2Tools-System-Help
         title: The tool shall display usage information when the help flag is provided.
         tags: [system]
         justification: |
@@ -31,12 +31,12 @@ sections:
           external resources. Help output must be accessible from a standard dotnet
           invocation and must list the available options so that users can self-serve.
         children:
-          - Template-Program-Help
-          - Template-Cli-Help
+          - SysML2Tools-Program-Help
+          - SysML2Tools-Cli-Help
         tests:
           - SysML2Tools_HelpFlag_Provided_OutputsUsageInformation
 
-      - id: Template-System-HelpTopics
+      - id: SysML2Tools-System-HelpTopics
         title: The tool shall list its help topics when run with the `help` command.
         tags: [system]
         justification: |
@@ -44,24 +44,24 @@ sections:
           use it from the tool itself. The short `--help` usage text points to the topic list,
           and each topic explains a task with worked examples.
         children:
-          - Template-Program-HelpCommand
-          - Template-Program-HelpFooter
-          - Template-Cli-HelpTopics
+          - SysML2Tools-Program-HelpCommand
+          - SysML2Tools-Program-HelpFooter
+          - SysML2Tools-Cli-HelpTopics
         tests:
           - SysML2Tools_HelpTopics_HelpVerb_ListsTopics
 
-      - id: Template-System-HelpUnknownTopic
+      - id: SysML2Tools-System-HelpUnknownTopic
         title: The tool shall exit with code 2 when the `help` command names an unknown topic.
         tags: [system]
         justification: |
           Scripts and AI agents must be able to tell a mistyped topic from a successful answer,
           and from the exit code 1 of a failed tool run.
         children:
-          - Template-Program-HelpCommand
+          - SysML2Tools-Program-HelpCommand
         tests:
           - SysML2Tools_HelpTopics_UnknownTopic_ReturnsUsageError
 
-      - id: Template-System-HelpExamples
+      - id: SysML2Tools-System-HelpExamples
         title: The tool shall provide help examples that give the result each example states when run.
         tags: [system]
         justification: |
@@ -73,7 +73,7 @@ sections:
         tests:
           - SysML2Tools_HelpExamples_AllCommandExamples_GiveStatedResults
 
-      - id: Template-System-Validate
+      - id: SysML2Tools-System-Validate
         title: The tool shall execute self-validation tests when the validate flag is provided.
         tags: [system]
         justification: |
@@ -83,24 +83,24 @@ sections:
           core behaviors and produces a structured test result file, providing the
           qualification evidence required by quality management systems.
         children:
-          - Template-Program-Validate
-          - Template-Cli-Validate
-          - Template-SelfTest-Qualification
+          - SysML2Tools-Program-Validate
+          - SysML2Tools-Cli-Validate
+          - SysML2Tools-SelfTest-Qualification
         tests:
           - SysML2Tools_ValidateFlag_Provided_RunsValidation
 
-      - id: Template-System-Silent
+      - id: SysML2Tools-System-Silent
         title: The tool shall suppress console output when the silent flag is provided.
         tags: [system]
         justification: |
           Enables automated scripts and CI/CD pipelines to run the tool without
           cluttering output logs when only the exit code is needed.
         children:
-          - Template-Cli-Silent
+          - SysML2Tools-Cli-Silent
         tests:
           - SysML2Tools_SilentFlag_Provided_SuppressesOutput
 
-      - id: Template-System-Log
+      - id: SysML2Tools-System-Log
         title: The tool shall write output to a log file when the log flag is provided.
         tags: [system]
         justification: |
@@ -108,36 +108,36 @@ sections:
           Log files enable post-run inspection of tool output without requiring
           console capture.
         children:
-          - Template-Cli-Log
+          - SysML2Tools-Cli-Log
         tests:
           - SysML2Tools_LogFlag_Provided_WritesOutputToFile
 
-      - id: Template-System-ErrorHandling
+      - id: SysML2Tools-System-ErrorHandling
         title: The tool shall return a non-zero exit code for unrecognized arguments.
         tags: [system]
         justification: |
           A non-zero exit code enables CI/CD pipelines to detect and
           surface misconfiguration failures automatically.
         children:
-          - Template-Program-ExitCode
-          - Template-Cli-InvalidArgs
-          - Template-Cli-ExitCode
+          - SysML2Tools-Program-ExitCode
+          - SysML2Tools-Cli-InvalidArgs
+          - SysML2Tools-Cli-ExitCode
         tests:
           - SysML2Tools_UnknownArgument_Provided_ReturnsError
 
-      - id: Template-System-ErrorMessage
+      - id: SysML2Tools-System-ErrorMessage
         title: The tool shall report an error message for unrecognized arguments.
         tags: [system]
         justification: |
           Clear feedback for unrecognized arguments helps users quickly correct
           mistakes and prevents silent misconfiguration.
         children:
-          - Template-Cli-ErrorOutput
+          - SysML2Tools-Cli-ErrorOutput
         tests:
           - SysML2Tools_UnknownArgument_Provided_ReturnsError
           - SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue
 
-      - id: Template-System-ErrorReporting
+      - id: SysML2Tools-System-ErrorReporting
         title: >-
           The tool shall report an expected failure, such as an invalid argument or a file that
           cannot be written, as an error message with exit code 1 instead of crashing.
@@ -147,15 +147,15 @@ sections:
           code 1 lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code
           hides the cause and looks like a defect in the tool.
         children:
-          - Template-Program-ExpectedErrors
-          - Template-Cli-InvalidArgs
+          - SysML2Tools-Program-ExpectedErrors
+          - SysML2Tools-Cli-InvalidArgs
         tests:
           - SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue
           - SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError
           - SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError
           - SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError
 
-      - id: Template-System-OutputFolder
+      - id: SysML2Tools-System-OutputFolder
         title: >-
           The tool shall create the missing folder of every file it writes before writing it, and
           report an error with exit code 1 when the folder cannot be created.
@@ -165,9 +165,9 @@ sections:
           such as `artifacts/logs/`. Creating the folder is the conventional behavior of
           command-line tools; failing with an unhandled exception would lose the run's evidence.
         children:
-          - Template-Utilities-OutputFolder
-          - Template-Cli-Log
-          - Template-SelfTest-ResultsOutput
+          - SysML2Tools-Utilities-OutputFolder
+          - SysML2Tools-Cli-Log
+          - SysML2Tools-SelfTest-ResultsOutput
           - SysML2Tools-Tool-Render-OutputFolder
           - SysML2Tools-Tool-Query-OutputFolder
           - SysML2Tools-Tool-Export-OutputFolder
@@ -177,7 +177,7 @@ sections:
           - SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError
           - SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError
 
-      - id: Template-System-Results
+      - id: SysML2Tools-System-Results
         title: >-
           The tool shall write self-validation results to a standard test result
           file when the `--results` flag is provided.
@@ -186,13 +186,13 @@ sections:
           Enables integration with CI/CD systems that expect standard test result formats.
           TRX format is compatible with MSTest; JUnit XML is compatible with many CI tools.
         children:
-          - Template-Cli-Results
-          - Template-SelfTest-ResultsOutput
+          - SysML2Tools-Cli-Results
+          - SysML2Tools-SelfTest-ResultsOutput
         tests:
           - SysML2Tools_ValidateWithTrxResults_Requested_GeneratesTrxFile
           - SysML2Tools_ValidateWithXmlResults_Requested_GeneratesJUnitFile
 
-      - id: Template-System-Depth
+      - id: SysML2Tools-System-Depth
         title: The tool shall adjust the heading depth of validation output when the `--depth` flag is provided.
         tags: [system]
         justification: |
@@ -200,12 +200,12 @@ sections:
           the appropriate heading level, supporting documentation workflows that combine
           multiple reports.
         children:
-          - Template-Cli-Depth
+          - SysML2Tools-Cli-Depth
         tests:
           - SysML2Tools_ValidateFlag_Provided_RunsValidation
           - SysML2Tools_ValidateWithDepth_DepthThree_OutputsCorrectHeadingLevel
 
-      - id: Template-System-ValidateFailure
+      - id: SysML2Tools-System-ValidateFailure
         title: The tool shall return a non-zero exit code when the results file cannot be written.
         tags: [system]
         justification: |
@@ -213,11 +213,11 @@ sections:
           and surface output errors automatically, preventing silent loss of validation
           evidence in compliance-critical workflows.
         children:
-          - Template-SelfTest-InvalidExtension
+          - SysML2Tools-SelfTest-InvalidExtension
         tests:
           - SysML2Tools_ValidateWithBadExtension_ExtensionInvalid_ReturnsNonZero
 
-      - id: Template-System-DefaultBehavior
+      - id: SysML2Tools-System-DefaultBehavior
         title: The tool shall display a banner then run the default tool logic when invoked without any action flags.
         tags: [system]
         justification: |
@@ -225,18 +225,18 @@ sections:
           display a banner identifying itself and run its primary logic so that the
           invocation is never silently empty.
         children:
-          - Template-Cli-ArgumentParsing
-          - Template-Cli-OutputChannels
+          - SysML2Tools-Cli-ArgumentParsing
+          - SysML2Tools-Cli-OutputChannels
         tests:
           - SysML2Tools_NoArguments_Invoked_DisplaysBanner
 
-      - id: Template-System-ResultAlias
+      - id: SysML2Tools-System-ResultAlias
         title: The tool shall accept `--result` as a legacy alias for `--results`.
         tags: [system]
         justification: |
           Backward compatibility with scripts that use the earlier `--result` spelling
           prevents breakage when upgrading to newer tool versions.
         children:
-          - Template-Cli-ResultAlias
+          - SysML2Tools-Cli-ResultAlias
         tests:
           - SysML2Tools_ResultAlias_LegacyFlag_WritesResultsFile
