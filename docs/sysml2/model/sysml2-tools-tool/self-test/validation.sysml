@@ -20,5 +20,7 @@ package SysML2ToolsTool_Validation {
         // Qualified (not imported): Program imports this package, and an import cycle triggers a lint warning.
         dependency Validation to SysML2ToolsTool_Program::Program;
         dependency Validation to PathHelpers;
+        // Writes the self-validation results as TRX or JUnit files.
+        dependency Validation to OtsDependencies::TestResults;
     }
 }

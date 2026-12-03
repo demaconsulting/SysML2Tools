@@ -20,6 +20,9 @@ N/A - standard test environment.
 - `context.ExitCode` is 0 when all sub-tests pass.
 - TRX and JUnit XML result files are created with the correct XML root elements.
 - An unsupported result file extension produces no file and an error message on the context.
+- Every line of the information table has the same width.
+- A results file in a missing folder is written after the folder is created; a folder that cannot
+  be created is reported once as `Error: Failed to write results file:` with exit code 1.
 
 #### Test Scenarios
 
@@ -36,6 +39,21 @@ context (output captured separately); the summary contains "Total Tests:", "Pass
 **Validation_Run_WithSilentContext_ExitCodeIsZero**: `Validation.Run` is called with a silent
 context; `context.ExitCode` is 0 after the run, confirming all sub-tests pass in the standard
 environment. This scenario is tested by `Validation_Run_WithSilentContext_ExitCodeIsZero`.
+
+**Validation_Run_InformationTable_AllRowsHaveSameWidth**: `Validation.Run` is called with a silent
+context and a log file; the seven table lines in the log (header, separator, and five value rows,
+including `Time Stamp`) all have the same length. This scenario is tested by
+`Validation_Run_InformationTable_AllRowsHaveSameWidth`.
+
+**Validation_Run_WithResultsFileInMissingFolder_WritesFile**: `Validation.Run` is called with a
+context whose `ResultsFile` is a `.trx` path below a temporary folder that does not exist; the
+folder and the file (containing `<TestRun`) are created and the exit code is 0. This scenario is
+tested by `Validation_Run_WithResultsFileInMissingFolder_WritesFile`.
+
+**Validation_Run_WithResultsFolderBlockedByFile_ReportsError**: `Validation.Run` is called with a
+context whose `ResultsFile` is below an existing file (`<file>/sub/validation.trx`); the exit code is
+1 and the log contains `Error: Failed to write results file:` once, with no doubled `Error:`
+prefix. This scenario is tested by `Validation_Run_WithResultsFolderBlockedByFile_ReportsError`.
 
 **Validation_Run_WithTrxResultsFile_WritesTrxFile**: `Validation.Run` is called with a context
 whose `ResultsFile` points to a temporary `.trx` path; a file is created at the specified path

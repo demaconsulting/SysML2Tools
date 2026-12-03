@@ -18,6 +18,8 @@ sections:
           A relationship matrix lets a reader see at a glance which definitions specialize which
           others. Header labels on both axes and a mark at each related intersection are the
           conventional way to render such a matrix.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
         tests:
           - GridView_BuildLayout_Specialization_ProducesMarkedMatrix
 

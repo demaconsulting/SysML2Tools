@@ -42,3 +42,14 @@ sections:
           - SysML2Tools-Tool-Utilities-DiagnosticFormatter-Format
         tests:
           - UtilitiesSubsystem_DiagnosticFormatting_MixedDiagnostics_FormatsEachAsOneLine
+
+      - id: Template-Utilities-OutputFolder
+        title: The Utilities subsystem shall create the missing folders of an output file path.
+        justification: |
+          Every subsystem that writes an output file (the log, the self-validation results, and
+          the render, query, and export outputs) needs the same folder handling, so the Utilities
+          subsystem provides it once for all of them.
+        children:
+          - Template-PathHelpers-OutputFolder
+        tests:
+          - UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile

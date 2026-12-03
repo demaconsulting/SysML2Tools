@@ -31,6 +31,9 @@ created and cleaned up within each test.
 - Exit code 2 is returned when the `help` command names an unknown topic.
 - Every command example of the help cards gives the result that its card states.
 - Exit code non-zero is returned for all invalid argument combinations.
+- An option name of the tool given in place of an option's value is reported as a missing value.
+- The folders of output files are created when missing; a folder that cannot be created is
+  reported as an error with exit code 1, never as an unexpected error.
 - Results files are created at the specified paths when `--results` is used with `--validate`.
 - Silent mode (`--silent`) produces empty combined output.
 - The `export` subcommand produces valid JSON/JSONL output for a real fixture, honors
@@ -77,6 +80,31 @@ output that also appears in the combined console output. This scenario is tested
 (`--unknown`) is passed; the tool exits with a non-zero code and the combined output contains
 an error message identifying the unknown argument. This scenario is tested by
 `SysML2Tools_UnknownArgument_Provided_ReturnsError`.
+
+**SysML2Tools_OutputFiles_MissingFolder_CreatesFolders**: `--validate` is run with `--log` and
+`--results` paths below temporary folders that do not exist; the tool exits with code 0, and the
+log file (containing `Total Tests:`) and the TRX file (containing `<TestRun`) were written into the
+new folders. This scenario is tested by `SysML2Tools_OutputFiles_MissingFolder_CreatesFolders`.
+
+**SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError**: `--log` names a file below an existing
+temporary file, so its folder cannot be created; the tool exits with code 1, the output starts with
+`Error: Failed to open log file`, and no `Unexpected error` is printed. This scenario is tested by
+`SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError`.
+
+**SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError**: `--validate --results` names a file
+below an existing temporary file; the tests run (`Total Tests:` is printed), the output contains
+`Error: Failed to write results file:`, the exit code is 1, and no `Unexpected error` is printed.
+This scenario is tested by `SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError`.
+
+**SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError**: `render --output` names a
+folder below an existing temporary file for a model with a view; the output contains
+`render: failed to write output file`, the exit code is 1, and no `Unexpected error` is printed.
+This scenario is tested by `SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError`.
+
+**SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue**: The tool is run in an empty
+temporary folder with `--log --silent`; it exits with code 1, the output is exactly
+`Error: --log requires a filename argument`, and the folder stays empty (no file named `--silent`
+is created). This scenario is tested by `SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue`.
 
 **SysML2Tools_ValidateWithDepth_DepthThree_OutputsCorrectHeadingLevel**: The `--validate`
 flag is combined with `--depth 3`; the combined output contains `###` (heading at depth 3) and

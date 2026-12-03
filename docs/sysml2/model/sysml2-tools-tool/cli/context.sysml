@@ -11,5 +11,8 @@ package SysML2ToolsTool_Context {
             verificationFiles = ("docs/verification/sysml2-tools-tool/cli/context.md");
             requirementFiles = ("docs/reqstream/sysml2-tools-tool/cli/context.yaml");
         }
+
+        // The context creates the folder of the log file before opening it.
+        dependency Context to SysML2ToolsTool_PathHelpers::PathHelpers;
     }
 }

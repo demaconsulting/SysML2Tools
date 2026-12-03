@@ -596,6 +596,86 @@ public class QuerySubsystemTests
     }
 
     /// <summary>
+    ///     'query --output &lt;file&gt;' below folders that do not exist creates them and writes the file.
+    /// </summary>
+    [Fact]
+    public async Task QuerySubsystem_OutputInMissingFolder_CreatesFolderAndWritesFile()
+    {
+        // Arrange: a model file and an output path two folder levels below a folder that does not exist
+        var tempDir = Path.Combine(Path.GetTempPath(), $"query_missing_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var modelFile = Path.Combine(tempDir, "model.sysml");
+        await File.WriteAllTextAsync(
+            modelFile, "package Model { part def Vehicle; }", TestContext.Current.CancellationToken);
+        var outputFile = Path.Combine(tempDir, "reports", "queries", "list.md");
+
+        var originalOut = Console.Out;
+        try
+        {
+            using var outWriter = new StringWriter();
+            Console.SetOut(outWriter);
+
+            // Act: write the query result into the missing folder
+            var exitCode = await Program.Main(["query", "list", "--output", outputFile, modelFile]);
+
+            // Assert: the folders and the file were created
+            Assert.Equal(0, exitCode);
+            var written = await File.ReadAllTextAsync(outputFile, TestContext.Current.CancellationToken);
+            Assert.Contains("Vehicle", written);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    /// <summary>
+    ///     'query --output &lt;file&gt;' whose folder cannot be created (a file has its name) is reported
+    ///     as one command error line and exit code 1 through <see cref="Program.Main"/>, not as an
+    ///     unexpected error.
+    /// </summary>
+    [Fact]
+    public async Task QuerySubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne()
+    {
+        // Arrange: a model file, and a file that stands where the folder of the output file must be
+        var tempDir = Path.Combine(Path.GetTempPath(), $"query_blocked_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var modelFile = Path.Combine(tempDir, "model.sysml");
+        await File.WriteAllTextAsync(
+            modelFile, "package Model { part def Vehicle; }", TestContext.Current.CancellationToken);
+        var blockingFile = Path.Combine(tempDir, "blocking.txt");
+        await File.WriteAllTextAsync(blockingFile, "not a folder", TestContext.Current.CancellationToken);
+        var outputFile = Path.Combine(blockingFile, "sub", "list.md");
+
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: write the query result into a folder below the blocking file
+            var exitCode = await Program.Main(["query", "list", "--output", outputFile, modelFile]);
+
+            // Assert: one command error line, exit code 1, and no unexpected-error report
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, exitCode);
+            Assert.StartsWith($"query list: failed to write output file '{outputFile}'", error);
+            Assert.Single(error.Split('\n'));
+            Assert.DoesNotContain("Unexpected error", error);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    /// <summary>
     ///     Load diagnostics are printed in the same <c>file(line,col): severity: message</c> form
     ///     <c>lint</c> uses — located at the unresolved reference text — instead of a raw
     ///     <c>SysmlDiagnostic { ... }</c> record dump.

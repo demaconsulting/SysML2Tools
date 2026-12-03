@@ -1445,6 +1445,24 @@ The usage information that `--help` prints ends with a pointer to the built-in h
 command, `--help` prints the short usage of that command (`lint --help`, `query --help`,
 `query <verb> --help`).
 
+The folder of every file the tool writes (`--log`, `--results`, `render --output`, and the
+`--output` file of `query` and `export`) is created when it does not exist, for example with
+`--log artifacts/logs/sysml2tools.log`. A folder that cannot be created, or a file that cannot be
+written, is an error with exit code 1.
+
+## Errors and `--silent`/`--log`
+
+An argument error — an unknown option, an option without its value, or a wrong option value such
+as an unsupported `--format` — prints `Error: <message>` to standard error and exits with code 1.
+An option that takes a value never takes another option of the tool as its value:
+`--log --silent` reports `Error: --log requires a filename argument` instead of writing a log file
+named `--silent`; any other value, also one that starts with `-`, is accepted. Argument errors, and
+a log file that cannot be opened, are always printed and never logged, because `--silent` and
+`--log` take effect only after the arguments are read. Errors found later, such as a model error
+or a results or output file that cannot be written, follow `--silent` and `--log`: `--silent`
+hides them from the console, `--log` writes them to the log file, and the exit code is 1 either
+way.
+
 ## Built-in Help
 
 The `help` command prints help topics that explain each task with worked examples, for people and
@@ -1482,7 +1500,7 @@ sysml2tools --validate --results results.xml
 ```
 
 The results file format is determined by the extension: `.trx` for MSTest TRX format,
-`.xml` for JUnit XML format.
+`.xml` for JUnit XML format. The folder of the results file is created when it does not exist.
 
 Use `--depth <#>` to embed the validation report at a specific heading level within a
 larger markdown document:

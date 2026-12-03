@@ -74,7 +74,7 @@ examples:
 It reads the SysML v2 files that you name, and writes only where you
 ask: `render` writes diagrams (to the current folder by default),
 and `--output`, `--log`, and `--results` name the other files it
-writes. `--validate` uses a temporary folder.
+writes, creating their folders. `--validate` uses a temporary folder.
 
 1. **Install it.** The tool needs the .NET 10 SDK. It runs only on
    .NET 10, not on a later major version alone. For a repository or CI,

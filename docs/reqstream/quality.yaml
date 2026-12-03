@@ -1,8 +1,7 @@
 ---
 # Quality/process requirements grouping SysML2Tools' use of off-the-shelf (OTS) process
-# tooling and third-party parsing/rendering dependencies. These requirements exist so that
-# OTS-derived requirements (which describe capabilities the repository's build/quality
-# pipeline or tool implementation rely on from third-party tools, not user-visible
+# tooling. These requirements exist so that OTS tool requirements (which describe capabilities
+# the repository's build/quality pipeline relies on from third-party tools, not user-visible
 # SysML2Tools functionality) are not reported as orphans by
 # `dotnet reqstream --requirements requirements.yaml --enforce`.
 sections:
@@ -36,11 +35,12 @@ sections:
           - Template-OTS-VersionMark
 
       - id: SysML2Tools-Quality-StaticAnalysis
-        title: The repository shall rely on SarifMark and SonarMark to enforce static-analysis quality gates.
+        title: The repository shall run static analysis on every build and report its quality gates.
         tags: [quality]
         justification: |
-          Code quality assurance depends on SarifMark's SARIF-based enforcement and
-          SonarMark's SonarCloud integration. This grouping requirement links those
+          Code quality assurance depends on SonarScanner's submission of the analysis to
+          SonarCloud, SarifMark's SARIF-based enforcement, and SonarMark's SonarCloud
+          reporting. This grouping requirement links those
           OTS requirements to the quality root so they participate in orphan
           detection without being falsely reported as disconnected from SysML2Tools
           functionality.
@@ -48,6 +48,7 @@ sections:
           - Template-OTS-SarifMark
           - Template-OTS-SarifMark-Enforcement
           - Template-OTS-SonarMark
+          - SysML2Tools-OTS-SonarScanner-Analysis
 
       - id: SysML2Tools-Quality-PeerReview
         title: The repository shall rely on ReviewMark to enforce peer-review tracking and reporting.
@@ -65,17 +66,20 @@ sections:
           - Template-OTS-ReviewMark-Enforce
 
       - id: SysML2Tools-Quality-DocumentationGeneration
-        title: The repository shall rely on Pandoc and WeasyPrint to generate HTML and PDF documentation.
+        title: The repository shall generate its HTML and PDF documentation, their diagrams, and the API reference of its libraries.
         tags: [quality]
         justification: |
-          Documentation generation depends on Pandoc's format conversion and
-          WeasyPrint's PDF rendering. This grouping requirement links those OTS
+          Documentation generation depends on Pandoc's format conversion,
+          WeasyPrint's PDF rendering, CanvasNet's diagram filter, and ApiMark's API
+          reference generation. This grouping requirement links those OTS
           requirements to the quality root so they participate in orphan detection
           without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
           - Template-OTS-Pandoc
           - Template-OTS-WeasyPrint
+          - SysML2Tools-OTS-CanvasNet-PandocFilter
+          - SysML2Tools-OTS-ApiMark
 
       - id: SysML2Tools-Quality-RequirementsTraceability
         title: >-
@@ -92,49 +96,6 @@ sections:
           - Template-OTS-ReqStream
           - Template-OTS-FileAssert
 
-      - id: SysML2Tools-Quality-GrammarParsing
-        title: The SysML2Tools.Language library shall rely on ANTLR4 to parse SysML v2 source and report syntax errors.
-        tags: [quality]
-        justification: |
-          Parsing SysML v2 source text depends on the ANTLR4 generated parser and
-          its error-reporting facilities. This grouping requirement links those OTS
-          requirements to the quality root so they participate in orphan detection
-          without being falsely reported as disconnected from SysML2Tools
-          functionality.
-        children:
-          - SysML2Tools-OTS-ANTLR4-Parse
-          - SysML2Tools-OTS-ANTLR4-Errors
-
-      - id: SysML2Tools-Quality-RenderingEngine
-        title: >-
-          The SysML2Tools.Core library shall rely on DemaConsulting.Rendering to lay out,
-          route, and render diagrams to SVG and PNG output.
-        tags: [quality]
-        justification: |
-          Diagram layout and rendering depend on DemaConsulting.Rendering's graph-layout,
-          containment, routing, and SVG/PNG rendering capabilities. This grouping
-          requirement links those OTS requirements to the quality root so they
-          participate in orphan detection without being falsely reported as
-          disconnected from SysML2Tools functionality.
-        children:
-          - SysML2Tools-OTS-DemaRendering-LayoutGraph
-          - SysML2Tools-OTS-DemaRendering-Direction
-          - SysML2Tools-OTS-DemaRendering-Containers
-          - SysML2Tools-OTS-DemaRendering-Routing
-          - SysML2Tools-OTS-DemaRendering-RenderSvg
-          - SysML2Tools-OTS-DemaRendering-RenderPng
-          - SysML2Tools-OTS-DemaRendering-CrossHierarchyEdges
-          - SysML2Tools-OTS-DemaRendering-ContainerOrderFollowsCrossHierarchyEdges
-          - SysML2Tools-OTS-DemaRendering-NotationBadges
-          - SysML2Tools-OTS-DemaRendering-BoxCornerIcon
-          - SysML2Tools-OTS-DemaRendering-LabelAvoidance
-          - SysML2Tools-OTS-DemaRendering-BackEdgeApproach
-          - SysML2Tools-OTS-DemaRendering-NotationStyling
-          - SysML2Tools-OTS-DemaRendering-NestedDirectionAndAutoLayout
-          - SysML2Tools-OTS-DemaRendering-PortGlyphs
-          - SysML2Tools-OTS-DemaRendering-EndLabels
-          - SysML2Tools-OTS-DemaRendering-LifelineHeader
-
       - id: SysML2Tools-Quality-SoftwareStructureModeling
         title: >-
           The repository shall rely on SysML2Tools to lint and render
@@ -149,3 +110,19 @@ sections:
         children:
           - SysML2Tools-OTS-SysML2Tools-Lint
           - SysML2Tools-OTS-SysML2Tools-Render
+
+      - id: SysML2Tools-Quality-Linting
+        title: The repository shall lint its YAML, Markdown, and spelling on every CI run and fail on any finding.
+        tags: [quality]
+        justification: |
+          Lint outcomes (well-formed YAML, consistent Markdown, and correct spelling) keep the
+          configuration and the compliance documents trustworthy for maintainers and reviewers.
+          CI only lints and fails on findings; repairing fixable problems is a local fix.ps1 step.
+          This grouping requirement links the OTS requirements of the lint and auto-fix tools to
+          the quality root so they are not reported as orphans.
+        children:
+          - SysML2Tools-OTS-YamlLint-Lint
+          - SysML2Tools-OTS-YamlLint-Fix
+          - SysML2Tools-OTS-LintMark-Lint
+          - SysML2Tools-OTS-LintMark-Fix
+          - SysML2Tools-OTS-TextLint-SpellCheck

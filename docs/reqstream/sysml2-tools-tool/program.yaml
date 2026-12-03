@@ -63,6 +63,29 @@ sections:
         tests:
           - Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode
 
+      - id: Template-Program-ExpectedErrors
+        title: >-
+          The Program class shall report a failure caused by arguments, files, or input data as
+          a single `Error:` line on standard error and return exit code 1.
+        justification: |
+          These failures come from what the user supplied, so they are reported as a plain
+          message rather than as an unexpected error with a stack trace. Any other failure is
+          still reported as an unexpected error and re-thrown so the runtime records it.
+          The `Program_Main_*` tests verify the report and exit code end to end with argument
+          failures (found while parsing and when a command runs) and a file failure; the
+          `Program_IsExpectedError_*` tests verify which failure types take that same path, since
+          the commands report their own file failures and no real input lets the other types
+          reach `Main`.
+        tests:
+          - Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName
+          - Program_Main_WithInvalidCommandValue_ReportsErrorWithoutParameterName
+          - Program_Main_WithUnknownQueryVerb_ReportsErrorWithoutParameterName
+          - Program_Main_WithOptionAsLogValue_ReportsMissingValue
+          - Program_Main_WithOptionAsCommandValue_ReportsMissingValue
+          - Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+          - Program_IsExpectedError_ExpectedFailure_ReturnsTrue
+          - Program_IsExpectedError_UnexpectedFailure_ReturnsFalse
+
       - id: SysML2Tools-Tool-Program-LocalizableHelpText
         title: >-
           The banner, top-level help, and "no command specified" message shall be sourced

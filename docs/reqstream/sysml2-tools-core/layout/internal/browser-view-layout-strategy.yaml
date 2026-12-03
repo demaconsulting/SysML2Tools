@@ -18,6 +18,8 @@ sections:
           A browser view communicates containment. Indenting children beyond their parents and
           drawing parent-to-child connectors makes the membership hierarchy immediately readable,
           matching the tree presentation users expect from a model browser.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
         tests:
           - BrowserView_BuildLayout_NestedElements_AreIndentedByDepth
 

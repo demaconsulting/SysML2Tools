@@ -23,6 +23,7 @@ sections:
           - SysML2Tools-Tool-Export-SelfTest
         tests:
           - Validation_Run_WithSilentContext_PrintsSummary
+          - Validation_Run_InformationTable_AllRowsHaveSameWidth
           - Validation_Run_WithSilentContext_ExitCodeIsZero
 
       - id: Template-Validation-TrxResults
@@ -32,6 +33,8 @@ sections:
         justification: |
           TRX format is compatible with MSTest and ReqStream requirements traceability tools,
           enabling integration with CI/CD systems that process MSTest output.
+        children:
+          - SysML2Tools-OTS-TestResults-Trx
         tests:
           - Validation_Run_WithTrxResultsFile_WritesTrxFile
 
@@ -42,6 +45,8 @@ sections:
         justification: |
           JUnit XML format is compatible with many CI tools (Jenkins, GitHub Actions, GitLab CI),
           enabling broad integration with CI/CD pipelines that process JUnit output.
+        children:
+          - SysML2Tools-OTS-TestResults-JUnit
         tests:
           - Validation_Run_WithXmlResultsFile_WritesXmlFile
 
@@ -55,6 +60,18 @@ sections:
           surface output configuration errors automatically.
         tests:
           - Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile
+
+      - id: Template-Validation-ResultsFolder
+        title: >-
+          The Validation class shall create the missing folder of the results file before writing
+          it, and report an error and set exit code 1 when the folder cannot be created.
+        justification: |
+          CI pipelines commonly write the results into a folder that a later step collects, such
+          as `artifacts/results/`. Creating the folder avoids a needless failure, and a folder
+          that cannot be created must fail loudly so the evidence is not silently lost.
+        tests:
+          - Validation_Run_WithResultsFileInMissingFolder_WritesFile
+          - Validation_Run_WithResultsFolderBlockedByFile_ReportsError
 
       - id: SysML2Tools-Tool-Validation-LintSelfTest
         title: >-

@@ -13,16 +13,6 @@ tools:
     command: git --version
     regex: '(?i)git version (?<version>\d+\.\d+\.\d+)'
 
-  # Node.js
-  node:
-    command: node --version
-    regex: '(?i)v(?<version>\d+\.\d+\.\d+)'
-
-  # npm
-  npm:
-    command: npm --version
-    regex: '(?<version>\d+\.\d+\.\d+)'
-
   # SonarScanner for .NET (from dotnet tool list)
   dotnet-sonarscanner:
     command: dotnet tool list
@@ -92,6 +82,11 @@ tools:
   lintmark:
     command: dotnet tool list
     regex: '(?i)demaconsulting\.lintmark\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
+
+  # YamlLint (DemaConsulting.YamlLint.Tool from dotnet tool list)
+  yamllint:
+    command: dotnet tool list
+    regex: '(?i)demaconsulting\.yamllint\.tool\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
 
   # DocDown (DemaConsulting.DocDown.Tool from dotnet tool list)
   docdown:

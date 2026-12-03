@@ -52,9 +52,9 @@ come before or after the command.
 | `-v`, `--version` | Print only the version. |
 | `-?`, `-h`, `--help` | Print the short usage text. |
 | `--silent` | Hide all console output, also query and export results. |
-| `--log <file>` | Also write the output to a file. |
+| `--log <file>` | Also write the output to a file. A missing folder is created. |
 | `--validate` | Run the self-tests; see [[self-validation]]. |
-| `--results <file>` | Write the self-test results as `.trx` or `.xml`. |
+| `--results <file>` | Write the self-test results as `.trx` or `.xml`. A missing folder is created. |
 | `--depth <n>` | First heading level of reports, 1 to 6; default 1. |
 
 `--result` is another name for `--results`. `--depth` applies to the
@@ -79,12 +79,15 @@ command that [[#usage]] prints shows. After a command, it prints the
 usage of that command instead ([[#lint-usage]]), and
 `{{tool}} query <verb> --help` prints the usage of one query verb.
 
-**Errors.** An unknown argument, an option without its value, or an
-option that the command does not take prints `Error: ...` and exits 1
-([[#unknown-option]]). These errors are found
-before `--silent` and `--log` take effect, so they are always printed and
-never logged. Errors, including error diagnostics, go to standard
-error; everything else, including warnings, goes to standard output.
+**Errors.** An unknown argument, an option without its value (another
+option in its place counts as none), a wrong option value, or an option
+that the command does not take prints `Error: ...` and exits 1
+([[#unknown-option]]). These argument errors are always printed and
+never logged: `--silent` and `--log` do not apply to them. Errors found
+later, such as a model error or an output file that cannot be written,
+follow `--silent` and `--log`, and also exit 1. Errors, including error
+diagnostics, go to standard error; everything else, including warnings,
+goes to standard output.
 
 | Exit code | Meaning |
 | --- | --- |

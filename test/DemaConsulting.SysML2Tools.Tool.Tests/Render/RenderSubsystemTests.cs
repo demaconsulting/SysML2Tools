@@ -276,6 +276,83 @@ public class RenderSubsystemTests
     }
 
     /// <summary>
+    ///     RenderCommand with --output naming a folder below folders that do not exist creates them all
+    ///     and writes the output files there.
+    /// </summary>
+    [Fact]
+    public async Task RenderSubsystem_OutputInMissingFolder_CreatesFolderAndWritesFiles()
+    {
+        // Arrange: write a SysML model with a view definition; pick an output folder two levels deep
+        var tempDir = Path.Combine(Path.GetTempPath(), $"render_missing_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var tempFile = Path.Combine(tempDir, "model.sysml");
+        await File.WriteAllTextAsync(tempFile, SysmlWithView, TestContext.Current.CancellationToken);
+        var outputDir = Path.Combine(tempDir, "docs", "diagrams");
+
+        var originalOut = Console.Out;
+        try
+        {
+            using var outWriter = new StringWriter();
+            Console.SetOut(outWriter);
+
+            // Act: render into the missing folder
+            var exitCode = await Program.Main(["render", "--format", "svg", "--output", outputDir, tempFile]);
+
+            // Assert: the folders were created and hold the rendered files
+            Assert.Equal(0, exitCode);
+            Assert.NotEmpty(Directory.GetFiles(outputDir, "*.svg"));
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    /// <summary>
+    ///     RenderCommand reports a folder that cannot be created (a file has its name) as one error line
+    ///     and exit code 1 through <see cref="Program.Main"/>, not as an unexpected error.
+    /// </summary>
+    [Fact]
+    public async Task RenderSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne()
+    {
+        // Arrange: write a SysML model with a view definition and a file where the output folder must be
+        var tempDir = Path.Combine(Path.GetTempPath(), $"render_blocked_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var tempFile = Path.Combine(tempDir, "model.sysml");
+        await File.WriteAllTextAsync(tempFile, SysmlWithView, TestContext.Current.CancellationToken);
+        var blockingFile = Path.Combine(tempDir, "blocking.txt");
+        await File.WriteAllTextAsync(blockingFile, "not a folder", TestContext.Current.CancellationToken);
+        var outputDir = Path.Combine(blockingFile, "sub");
+
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: render into a folder below the blocking file
+            var exitCode = await Program.Main(["render", "--format", "svg", "--output", outputDir, tempFile]);
+
+            // Assert: one command error line, exit code 1, and no unexpected-error report
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, exitCode);
+            Assert.StartsWith("render: failed to write output file", error);
+            Assert.Single(error.Split('\n'));
+            Assert.DoesNotContain("Unexpected error", error);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    /// <summary>
     ///     RenderCommand without --output writes output files to the current working directory.
     /// </summary>
     [Fact]

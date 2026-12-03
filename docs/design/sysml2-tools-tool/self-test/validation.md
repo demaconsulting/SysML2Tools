@@ -14,6 +14,9 @@ tool's requirements; it verifies that the tool behaves correctly in the deployme
 `Validation` holds no instance state. The class is `internal static`; all state is local to
 `Run` and the private test methods.
 
+**MinimumValueWidth**: `int` constant (50) — the minimum width of the value column of the
+information table.
+
 **SelfTestModel**: `string` constant — minimal SysML model containing a `view def GeneralView {}`,
 `part def SensorUnit;`, and `part def ActuatorUnit;` inside `package ValidateTest`. Used by
 lint and render self-tests without requiring external files.
@@ -36,6 +39,18 @@ Calls `PrintValidationHeader`, constructs a `TestResults` object named
 failed), prints `"SysML2Tools self-test: PASSED"` or
 `"SysML2Tools self-test: FAILED — N test(s) failed"`, and calls `WriteResultsFile` if
 `context.ResultsFile` is set.
+
+**PrintValidationHeader**: Writes the report heading and the information table.
+
+- *Parameters*: `Context context` — the output channel and heading depth.
+- *Returns*: `void`.
+
+Writes a heading at `context.HeadingDepth`, then a two-column Markdown table of the tool
+version, machine name, OS version, .NET runtime, and UTC time stamp. Both column widths are
+computed from the rows: the name column is as wide as the longest name (or the `Information`
+header), and the value column is `MinimumValueWidth` (50) characters wide, or as wide as the
+longest value when one is longer. The header, the separator, and every row are padded to those
+widths, so all lines of the table have the same width.
 
 **RunVersionTest**: Verifies that `--version` produces a version string.
 
@@ -133,8 +148,11 @@ recorded via `HandleTestException`.
 
 Determines the format from the file extension: `.trx` uses `TrxSerializer.Serialize`; `.xml`
 uses `JUnitSerializer.Serialize`. Any other extension calls `context.WriteError` with a
-descriptive message and returns without writing. File-write exceptions are caught by a broad
-`catch (Exception)` and reported via `context.WriteError`.
+descriptive message and returns without writing. Before writing, it calls
+`PathHelpers.CreateParentDirectory` so the folder of the results file is created when it does
+not exist. Folder-creation and file-write exceptions are caught by a broad
+`catch (Exception)` and reported via `context.WriteError` as
+`"Error: Failed to write results file: {detail}"`.
 
 **CreateTestResult**: Creates a `TestResult` pre-populated with class and code-base metadata.
 
@@ -179,7 +197,8 @@ the method returns without writing a file, causing `context.ExitCode` to return 
 
 - **Context** — output channel for header lines, test result lines, and summary totals.
 - **Program** — `Program.Run` is called within each test runner to exercise the tool.
-- **PathHelpers** — `SafePathCombine` constructs log file paths inside temporary directories.
+- **PathHelpers** — `SafePathCombine` constructs log file paths inside temporary directories;
+  `CreateParentDirectory` creates the folder of the results file.
 - **DemaConsulting.TestResults** — `TestResults`, `TestResult`, and `TestOutcome` types for
   accumulating and representing self-validation results.
 - **DemaConsulting.TestResults.IO** — `TrxSerializer` and `JUnitSerializer` for serializing

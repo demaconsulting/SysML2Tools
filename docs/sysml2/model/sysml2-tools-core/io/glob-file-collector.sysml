@@ -11,5 +11,8 @@ package SysML2ToolsCore_GlobFileCollector {
             verificationFiles = ("docs/verification/sysml2-tools-core/io/glob-file-collector.md");
             requirementFiles = ("docs/reqstream/sysml2-tools-core/io/glob-file-collector.yaml");
         }
+
+        // Matches the include and exclude glob patterns.
+        dependency GlobFileCollector to OtsDependencies::FileSystemGlobbing;
     }
 }

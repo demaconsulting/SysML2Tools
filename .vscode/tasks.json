@@ -28,7 +28,7 @@
       "args": [
         "run",
         "--project",
-        "${workspaceFolder}/src/DemaConsulting.SysML2Tools",
+        "${workspaceFolder}/src/DemaConsulting.SysML2Tools.Tool",
         "--configuration",
         "Release",
         "--framework",
@@ -74,7 +74,24 @@
       }
     },
     {
+      "label": "restore tools",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "lint markdown",
+      "dependsOn": [
+        "restore tools"
+      ],
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -88,6 +105,9 @@
     },
     {
       "label": "spell check",
+      "dependsOn": [
+        "restore tools"
+      ],
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -101,7 +121,10 @@
     },
     {
       "label": "lint yaml",
-      "command": "npx",
+      "dependsOn": [
+        "restore tools"
+      ],
+      "command": "dotnet",
       "type": "shell",
       "args": [
         "yamllint",
@@ -130,6 +153,9 @@
     },
     {
       "label": "verify requirements",
+      "dependsOn": [
+        "restore tools"
+      ],
       "command": "dotnet",
       "type": "shell",
       "args": [

@@ -63,8 +63,9 @@ internal static class QueryCliArgumentParser
     ///     supplied.
     /// </returns>
     /// <exception cref="ArgumentException">
-    ///     Thrown when <c>--output</c> is supplied with no value, or Core's parser rejects the
-    ///     remaining tokens (see <see cref="QueryArgumentParser.Parse"/>'s own exceptions).
+    ///     Thrown when <c>--output</c> is supplied with no value (or with another option of the tool in
+    ///     place of the value), or Core's parser rejects the remaining tokens (see
+    ///     <see cref="QueryArgumentParser.Parse"/>'s own exceptions). The exception has no parameter name.
     /// </exception>
     public static (QueryOptions? Options, IReadOnlyList<string> Files, string? Output, bool StrictUnresolved) Parse(
         IReadOnlyList<string> commandArgs, bool helpRequested)

@@ -61,6 +61,8 @@ flowchart TD
 - *Contract*: `Parse(IReadOnlyList<string> commandArgs, bool helpRequested)` returns a
   `(QueryOptions? Options, IReadOnlyList<string> Files)` tuple. `Files` are returned
   separately because file-glob interpretation is a caller concern, not a Core concern.
+  Invalid tokens raise an `ArgumentException` created without a parameter name, so a
+  command-line caller can print its message as is.
 
 **`QueryEngine`**: Workspace analysis entry point.
 
@@ -111,7 +113,10 @@ flowchart TD
 1. `QueryArgumentParser` validates that the first token is one of the 12 verb tokens, captures
    `--element`/`--format`/`--walk-depth`/`--direction`/`--kind`/`--name`/
    `--include-stdlib`/`--include-connections`/`--heading`, and returns any trailing positional
-   tokens separately as the caller-owned `Files` list.
+   tokens separately as the caller-owned `Files` list. A value-taking option followed by one of
+   these query option names (for example `--name --kind part`) is reported as a missing value
+   instead of taking the option name as its value; any other token, including one that starts
+   with `-`, is accepted as a value.
 2. `QueryEngine.Execute` is the public dispatcher. It validates the element-required rule for
    library callers, then routes `QueryOptions.Verb` to the matching verb method so the Tool
    project and any other caller reuse the exact same switch. After dispatch it sets

@@ -57,15 +57,14 @@ internal static class QueryCommand
         // Defensive: Program only reaches here when Command == Query, which Context.Create only
         // sets after successfully parsing a verb, so Query should never be null in practice.
         var options = context.Query
-                      ?? throw new ArgumentException("query: no verb was specified.", nameof(context));
+                      ?? throw new ArgumentException("query: no verb was specified.");
         var verbToken = QueryVerbParsing.ToToken(options.Verb);
 
         // Verbs other than 'list'/'find' operate on a single target element
         if (QueryVerbParsing.RequiresElement(options.Verb) && string.IsNullOrWhiteSpace(options.Element))
         {
             throw new ArgumentException(
-                $"query {verbToken}: --element (-e) is required for this verb.",
-                nameof(context));
+                $"query {verbToken}: --element (-e) is required for this verb.");
         }
 
         // 'find' additionally requires at least one of --kind/--name; validated up front so an
@@ -74,8 +73,7 @@ internal static class QueryCommand
             string.IsNullOrWhiteSpace(options.Kind) && string.IsNullOrWhiteSpace(options.NameFilter))
         {
             throw new ArgumentException(
-                "query find: at least one of --kind or --name is required.",
-                nameof(context));
+                "query find: at least one of --kind or --name is required.");
         }
 
         // Reject unsupported --format values up front, before doing any work
@@ -84,8 +82,7 @@ internal static class QueryCommand
             !format.Equals("json", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
-                $"query {verbToken}: unsupported --format value '{format}'. Valid values are: markdown, json.",
-                nameof(context));
+                $"query {verbToken}: unsupported --format value '{format}'. Valid values are: markdown, json.");
         }
 
         if (context.QueryFiles.Count == 0)
@@ -157,14 +154,9 @@ internal static class QueryCommand
         {
             try
             {
-                // Ensure the parent directory exists (mirroring 'export'/'render's
-                // Directory.CreateDirectory guard for their own --output paths), so a nonexistent
-                // output path fails cleanly rather than throwing DirectoryNotFoundException.
-                var outputDir = Path.GetDirectoryName(Path.GetFullPath(context.QueryOutput));
-                if (!string.IsNullOrEmpty(outputDir))
-                {
-                    Directory.CreateDirectory(outputDir);
-                }
+                // Create the folder of the output file when it does not exist, so a nonexistent
+                // output path does not fail with DirectoryNotFoundException.
+                PathHelpers.CreateParentDirectory(context.QueryOutput);
 
                 if (format.Equals("json", StringComparison.OrdinalIgnoreCase))
                 {

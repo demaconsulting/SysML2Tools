@@ -120,21 +120,53 @@ internal static class Validation
     }
 
     /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value widens the whole column so every row
+    ///     of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
     ///     Prints the validation header with system information.
     /// </summary>
     /// <param name="context">The context for output.</param>
+    /// <remarks>
+    ///     The rows are collected first so that both column widths can be computed: the name column
+    ///     is as wide as the longest name (or the <c>Information</c> header), and the value column is
+    ///     <see cref="MinimumValueWidth"/> characters or as wide as the longest value. The header, the
+    ///     separator, and every row are padded to those widths, so all lines of the table have the
+    ///     same width.
+    /// </remarks>
     private static void PrintValidationHeader(Context context)
     {
         var heading = new string('#', context.HeadingDepth);
         context.WriteLine($"{heading} DEMA Consulting SysML2 Tools");
         context.WriteLine("");
-        context.WriteLine("| Information         | Value                                              |");
-        context.WriteLine("| :------------------ | :------------------------------------------------- |");
-        context.WriteLine($"| Tool Version        | {Program.Version,-50} |");
-        context.WriteLine($"| Machine Name        | {Environment.MachineName,-50} |");
-        context.WriteLine($"| OS Version          | {RuntimeInformation.OSDescription,-50} |");
-        context.WriteLine($"| DotNet Runtime      | {RuntimeInformation.FrameworkDescription,-50} |");
-        context.WriteLine($"| Time Stamp          | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC{"",-29} |");
+
+        // Collect the rows first so each column can be as wide as its longest entry
+        const string NameHeader = "Information";
+        const string ValueHeader = "Value";
+        (string Name, string Value)[] rows =
+        [
+            ("Tool Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
+            ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+        ];
+        var nameWidth = Math.Max(NameHeader.Length, rows.Max(row => row.Name.Length));
+        var valueWidth = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
+
+        // Write the header, the left-aligned separator, and every row padded to the same widths
+        context.WriteLine($"| {NameHeader.PadRight(nameWidth)} | {ValueHeader.PadRight(valueWidth)} |");
+        context.WriteLine($"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |");
+        foreach (var (name, value) in rows)
+        {
+            context.WriteLine($"| {name.PadRight(nameWidth)} | {value.PadRight(valueWidth)} |");
+        }
+
         context.WriteLine("");
     }
 
@@ -768,6 +800,12 @@ internal static class Validation
     /// </summary>
     /// <param name="context">The context for output.</param>
     /// <param name="testResults">The test results to write.</param>
+    /// <remarks>
+    ///     The folder of the results file is created when it does not exist. A folder that cannot be
+    ///     created, or a file that cannot be written, is reported through
+    ///     <see cref="Context.WriteError"/> as <c>Error: Failed to write results file: ...</c>, which
+    ///     sets exit code 1.
+    /// </remarks>
     private static void WriteResultsFile(Context context, DemaConsulting.TestResults.TestResults testResults)
     {
         if (context.ResultsFile == null)
@@ -795,10 +833,13 @@ internal static class Validation
                 return;
             }
 
+            // Create the folder of the results file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ResultsFile);
             File.WriteAllText(context.ResultsFile, content);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }
-        // Generic catch is justified here as a top-level handler to log file write errors
+        // Generic catch is justified here as a top-level handler to log folder-creation and file write
+        // errors (IOException, UnauthorizedAccessException, NotSupportedException, ArgumentException)
         catch (Exception ex)
         {
             context.WriteError($"Error: Failed to write results file: {ex.Message}");

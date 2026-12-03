@@ -110,6 +110,7 @@ sections:
           Provides persistent logging for debugging and audit trails.
         children:
           - Template-Context-LogFailure
+          - Template-Context-LogFolder
         tests:
           - CliSubsystem_LogFlow_ContextAndProgram_WritesLogFile
 
@@ -130,6 +131,7 @@ sections:
           mistakes and prevents silent misconfiguration.
         children:
           - Template-Context-InvalidArgs
+          - Template-Context-OptionAsValue
         tests:
           - CliSubsystem_InvalidArgs_ContextAndProgram_RejectsUnknownArgumentsAndExitsNonZero
 

@@ -22,5 +22,6 @@ package SysML2ToolsCore {
         part io : IoSubsystem;
         part query : QuerySubsystem;
         part demaRendering : DemaRendering;
+        part fileSystemGlobbing : FileSystemGlobbing;
     }
 }

@@ -24,6 +24,11 @@ sections:
           polylines they can map onto their own model. Strategy layouts that emit placed boxes
           together with routed connector lines are the observable evidence that the adapter drove
           the algorithm correctly.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
+          - SysML2Tools-OTS-DemaRendering-BackEdgeApproach
+          - SysML2Tools-OTS-DemaRendering-PortGlyphs
+          - SysML2Tools-OTS-DemaRendering-EndLabels
         tests:
           - ActionFlowView_BuildLayout_ActionsAndSuccessions_ProducesBoxesMarkersAndFlows
           - StateTransitionView_BuildLayout_StatesAndTransitions_ProducesBoxesBadgeAndLines

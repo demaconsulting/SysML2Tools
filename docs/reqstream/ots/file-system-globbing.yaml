@@ -1,0 +1,24 @@
+---
+# FileSystemGlobbing OTS Software Requirements
+#
+# Requirements for the Microsoft.Extensions.FileSystemGlobbing library, which matches the
+# include and exclude glob patterns of the input files.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: FileSystemGlobbing Requirements
+        requirements:
+          - id: SysML2Tools-OTS-FileSystemGlobbing-Match
+            title: >-
+              FileSystemGlobbing shall match include and exclude glob patterns, including recursive
+              `**` segments, against the files under a directory.
+            justification: |
+              GlobFileCollector resolves the input file patterns of every command through the
+              Matcher of Microsoft.Extensions.FileSystemGlobbing, so the files a command reads
+              depend on its pattern matching.
+            tags: [ots]
+            tests:
+              - GlobFileCollector_Collect_BasicGlob_ReturnsMatchingFiles
+              - GlobFileCollector_Collect_RecursiveGlob_ReturnsNestedFiles
+              - GlobFileCollector_Collect_ExclusionPattern_RemovesPreviouslyIncludedFile

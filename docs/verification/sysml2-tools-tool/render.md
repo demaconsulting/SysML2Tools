@@ -33,7 +33,8 @@ on context output and exit code. File-writing scenarios use a temporary director
 - PNG output produced for `--format png`
 - A diagram wider or taller than the PNG backend's 8192 px limit is written as a PNG scaled down to
   fit, a `warning:` line names the view and its original and scaled sizes, and the exit code is 0
-- Output files written to `--output` directory
+- Output files written to `--output` directory, which is created when missing; a folder that
+  cannot be created is a `render: failed to write output file` error with exit code 1
 - No output files written when workspace has no views
 - Informational message written when workspace has no views
 - `--walk-depth 1` produces SVG output containing the ellipsis character `"…"` as the marker for
@@ -148,6 +149,18 @@ reduced-routing-effort hint.
 
 Verifies that omitting `--output` causes files to be written to the current working
 directory.
+
+#### RenderSubsystem_OutputInMissingFolder_CreatesFolderAndWritesFiles
+
+Runs `render --output <folder>` through `Program.Main` with an output folder two levels below a
+folder that does not exist, and verifies exit code 0 and that the new folder holds the rendered
+`.svg` files.
+
+#### RenderSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne
+
+Runs `render --output <file>/sub` through `Program.Main`, where `<file>` is an existing temporary
+file, and verifies exit code 1 and a single stderr line starting with
+`render: failed to write output file`, with no `Unexpected error`.
 
 #### RenderSubsystem_NoViews_ReportsNoOutput
 

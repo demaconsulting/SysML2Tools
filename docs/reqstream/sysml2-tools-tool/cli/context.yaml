@@ -25,6 +25,7 @@ sections:
           - Context_Create_ResultsFlag_SetsResultsFile
           - Context_Create_LogFlag_OpensLogFile
           - Context_Create_ResultAliasFlag_SetsResultsFile
+          - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
           - Context_Create_DepthFlag_SetsHeadingDepth
           - Context_Create_NoDepthFlag_ReturnsDefaultHeadingDepth
 
@@ -35,12 +36,36 @@ sections:
           mistakes and prevents silent misconfiguration.
         tests:
           - Context_Create_UnknownArgument_ThrowsArgumentException
+          - Context_Create_UnknownArgument_MessageHasNoParameterName
+          - Context_Create_CommandArgumentErrors_MessagesHaveNoParameterName
           - Context_Create_LogFlag_WithoutValue_ThrowsArgumentException
           - Context_Create_ResultsFlag_WithoutValue_ThrowsArgumentException
           - Context_Create_ResultAliasFlag_WithoutValue_ThrowsArgumentException
           - Context_Create_DepthFlag_WithoutValue_ThrowsArgumentException
           - Context_Create_DepthFlag_NonIntegerValue_ThrowsArgumentException
           - Context_Create_DepthFlag_ZeroValue_ThrowsArgumentException
+
+      - id: Template-Context-OptionAsValue
+        title: >-
+          The Context class shall report an option that takes a value as missing its value when the
+          next argument is another option name of the tool, and accept any other value, including one
+          that starts with `-`.
+        justification: |
+          Without this rule `--log --silent` silently creates a log file named `--silent`, and
+          `render --view --auto` looks for a view named `--auto`, so a forgotten value turns into
+          a confusing file or lookup failure instead of a clear argument error. Values that only
+          start with `-` stay valid because file and element names may begin with a dash.
+        tests:
+          - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+          - Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException
+          - Context_Create_LogFlag_FollowedByCommandOption_ThrowsArgumentException
+          - Context_Create_RenderCommand_ViewFollowedByOption_ThrowsArgumentException
+          - Context_Create_ExportCommand_OutputFollowedByOption_ThrowsArgumentException
+          - Context_Create_QueryCommand_OutputFollowedByOption_ThrowsArgumentException
+          - Context_Create_QueryCommand_NameFollowedByOption_ThrowsArgumentException
+          - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
+          - Context_Create_RenderCommand_DashPrefixedValue_SetsOutputDirectory
+          - Context_Create_QueryCommand_DashPrefixedValue_SetsNameFilter
 
       - id: SysML2Tools-Tool-Context-ViewName
         title: >-
@@ -106,6 +131,16 @@ sections:
           compliance workflows.
         tests:
           - Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException
+          - Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException
+
+      - id: Template-Context-LogFolder
+        title: The Context class shall create the missing folder of the log file before opening it.
+        justification: |
+          Pipelines commonly direct the log into a folder that a later step collects, such as
+          `artifacts/logs/`; requiring the folder to exist first would fail the run for no
+          reason.
+        tests:
+          - Context_Create_LogFlag_MissingFolder_CreatesLogFile
 
       - id: Template-Context-RenderArgs
         title: >-

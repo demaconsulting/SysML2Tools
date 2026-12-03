@@ -5,29 +5,43 @@ used by the SysML2 Tools.
 
 ## Scope
 
-Each OTS item is verified by a combination of:
+Each OTS item is verified by one of the following:
 
-- The OTS tool's own self-validation suite (where the tool supports `--validate`)
-- Pipeline output assertions performed by FileAssert on documents produced by the tool
+- **Runtime OTS items** ship with the product and are verified by integration tests of the
+  repository that exercise the real package
+- **OTS tools** never ship and are verified by the evidence they produce in CI: the tool's own
+  self-validation suite (where the tool supports `--validate`), FileAssert assertions on the
+  documents or packages the tool produces, or, for xUnit, the test run itself
 
-Internal OTS tool design is out of scope; only integration and usage evidence is documented.
+Internal OTS design is out of scope; only integration and usage evidence is documented.
 
-## OTS Items
-
-The following OTS items have verification evidence in this section:
+## Runtime OTS Items
 
 - ANTLR4 (*antlr4.md*) — ANTLR4 runtime (Antlr4.Runtime.Standard)
-- BuildMark (*buildmark.md*) — build-notes documentation tool
 - DemaConsulting.Rendering (*dema-rendering.md*) — layout intermediate representation, layered
   layout algorithm, and SVG/PNG renderers
-- FileAssert (*fileassert.md*) — document assertion tool
-- HelpCards (*help-cards.md*) — built-in help library (runtime)
-- Pandoc (*pandoc.md*) — Markdown-to-HTML conversion tool
-- ReqStream (*reqstream.md*) — requirements traceability tool
-- ReviewMark (*reviewmark.md*) — file review enforcement tool
-- SarifMark (*sarifmark.md*) — SARIF report conversion tool
-- SonarMark (*sonarmark.md*) — SonarCloud quality report tool
-- SysML2Tools (*sysml2tools.md*) — SysML2 architecture model lint and render tool
-- VersionMark (*versionmark.md*) — tool-version documentation tool
-- WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
-- xUnit (*xunit.md*) — unit-testing framework
+- FileSystemGlobbing (*file-system-globbing.md*) — glob matcher
+- HelpCards (*help-cards.md*) — built-in help library
+- TestResults (*test-results.md*) — TRX and JUnit results writer
+
+The previous SysML2Tools release, which lints and renders the architecture model, is the
+repository's own package; its evidence is in *sysml2tools.md*.
+
+## OTS Tools
+
+- ApiMark (*tools/apimark.md*) — API reference generator for the library packages
+- BuildMark (*tools/buildmark.md*) — build-notes documentation tool
+- CanvasNet (*tools/canvasnet.md*) — Pandoc filter that renders the document diagrams
+- FileAssert (*tools/fileassert.md*) — document and package assertion tool
+- LintMark (*tools/lintmark.md*) — Markdown lint and auto-fix tool
+- Pandoc (*tools/pandoc.md*) — Markdown-to-HTML conversion tool
+- ReqStream (*tools/reqstream.md*) — requirements traceability tool
+- ReviewMark (*tools/reviewmark.md*) — file review enforcement tool
+- SarifMark (*tools/sarifmark.md*) — SARIF report conversion tool
+- SonarMark (*tools/sonarmark.md*) — SonarCloud quality report tool
+- SonarScanner (*tools/sonarscanner.md*) — SonarCloud analysis submission tool
+- TextLint (*tools/textlint.md*) — spell-checking tool
+- VersionMark (*tools/versionmark.md*) — tool-version documentation tool
+- WeasyPrint (*tools/weasyprint.md*) — HTML-to-PDF conversion tool
+- xUnit (*tools/xunit.md*) — unit-testing framework
+- YamlLint (*tools/yamllint.md*) — YAML lint and auto-fix tool

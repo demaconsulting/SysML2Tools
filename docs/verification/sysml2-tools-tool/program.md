@@ -16,6 +16,9 @@ N/A - standard test environment.
 - All unit tests pass with zero failures.
 - Exit code 0 is returned for all valid flag combinations.
 - Exit code 1 is returned when invalid arguments are supplied to `Program.Main`.
+- Expected failures (argument, file, and data errors) are printed as one `Error: {message}` line
+  with no `(Parameter '...')` suffix, and exit code 1 is returned; programming faults are not
+  classed as expected.
 - `Program.Version` returns a non-empty, non-null string.
 - The `help` command is answered before the options are parsed, and the usage information ends
   with the pointer to the help command.
@@ -54,6 +57,52 @@ assembly attributes. This scenario is tested by `Program_Version_ReturnsNonEmpty
 `["--invalid-argument"]`; the exit code is 1, confirming that invalid arguments are caught and
 handled without re-throwing. This scenario is tested by
 `Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode`.
+
+**Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked with
+`["--invalid-argument"]`; the exit code is 1 and stderr is exactly
+`Error: Unsupported argument '--invalid-argument'`, with no `(Parameter 'args')` suffix. This
+scenario is tested by `Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithInvalidCommandValue_ReportsErrorWithoutParameterName**: `Program.Main` is
+invoked with `["query", "list", "--format", "xml", "model.sysml"]`, a value that the `query`
+command rejects when it runs; the exit code is 1 and stderr is exactly the command's message
+after `Error: `, with no `(Parameter 'context')` suffix. This scenario is tested by
+`Program_Main_WithInvalidCommandValue_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithUnknownQueryVerb_ReportsErrorWithoutParameterName**: `Program.Main` is invoked
+with `["query", "bogus", "model.sysml"]`; the exit code is 1 and stderr starts with
+`Error: Unsupported query verb 'bogus'. Valid verbs are: ` and has no `(Parameter` suffix. This
+scenario is tested by `Program_Main_WithUnknownQueryVerb_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithOptionAsLogValue_ReportsMissingValue**: `Program.Main` is invoked with
+`["--log", "--silent"]`; the exit code is 1 and stderr is exactly
+`Error: --log requires a filename argument`, printed despite `--silent`, confirming another option
+of the tool is not taken as the log file name. This scenario is tested by
+`Program_Main_WithOptionAsLogValue_ReportsMissingValue`.
+
+**Program_Main_WithOptionAsCommandValue_ReportsMissingValue**: `Program.Main` is invoked with
+`["render", "--view", "--auto", "model.sysml"]`; the exit code is 1 and stderr is exactly
+`Error: --view requires a view name argument`. This scenario is tested by
+`Program_Main_WithOptionAsCommandValue_ReportsMissingValue`.
+
+**Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne**: A temporary file is created and
+`Program.Main` is invoked with a log file below it (`<file>/sub/tool.log`), so the folder cannot be
+created; the exit code is 1 and stderr is a single line starting with
+`Error: Failed to open log file`, confirming a file failure takes the expected-error path. This
+scenario is tested by `Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
+
+**Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` returns true for
+`ArgumentException`, `InvalidOperationException`, `IOException` and its subclasses
+(`FileNotFoundException`, `DirectoryNotFoundException`, `PathTooLongException`),
+`UnauthorizedAccessException`, `FormatException`, `InvalidDataException`, and `JsonException`.
+Only the classification is verified here; the report and exit code are verified end to end by the
+`Program_Main_*` scenarios above. This scenario is tested by
+`Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
+
+**Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` returns false
+for `NullReferenceException`, `IndexOutOfRangeException`, and `NotImplementedException`, so
+programming faults stay on the `Unexpected error` path. This scenario is tested by
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
 
 **Program_Run_WithShortVersionFlag_DisplaysVersion**: `Program.Run` is called with a context
 from `["-v"]`; the output contains the version string and exit code is 0. This scenario is

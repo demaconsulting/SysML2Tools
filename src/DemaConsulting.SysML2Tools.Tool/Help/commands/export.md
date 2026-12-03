@@ -66,7 +66,8 @@ declarations, then the edges, then the diagnostics; its `Kind` is
 `declaration`, `edge`, or `diagnostic` ([[#jsonl]]).
 
 **Files.** `--output` names a file, not a folder, and the file holds
-only the export ([[#file]]); the tool then prints how many
+only the export ([[#file]]); a missing folder is created, and the tool
+then prints how many
 declarations, edges, and diagnostics it wrote. On the console, the
 export follows the banner and the loading messages.
 

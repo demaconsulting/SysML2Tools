@@ -39,7 +39,7 @@ internal static class LintCommand
     public static async Task RunAsync(Context context)
     {
         var options = context.Lint
-                      ?? throw new ArgumentException("lint: no lint options were parsed.", nameof(context));
+                      ?? throw new ArgumentException("lint: no lint options were parsed.");
 
         // Validate that at least one file pattern was supplied
         if (options.Files.Count == 0)

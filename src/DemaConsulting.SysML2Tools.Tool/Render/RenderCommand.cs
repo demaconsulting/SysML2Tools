@@ -24,7 +24,9 @@ namespace DemaConsulting.SysML2Tools.Render;
 /// It delegates workspace loading to <see cref="WorkspaceLoader"/>, format selection to
 /// a simple string comparison on the <c>--format</c> option, and rendering to
 /// <see cref="DiagramRenderer"/>. Output files are written to the directory specified by
-/// <c>--output</c> (defaulting to the current working directory).
+/// <c>--output</c> (defaulting to the current working directory); the folder is created with
+/// <see cref="PathHelpers.CreateParentDirectory"/> when it does not exist, and a folder or file
+/// that cannot be written is reported through <see cref="Context.WriteError"/> (exit code 1).
 /// </remarks>
 internal static class RenderCommand
 {
@@ -36,7 +38,7 @@ internal static class RenderCommand
     public static async Task RunAsync(Context context)
     {
         var options = context.Render
-                       ?? throw new ArgumentException("render: no render options were parsed.", nameof(context));
+                       ?? throw new ArgumentException("render: no render options were parsed.");
 
         // Validate that at least one file pattern was supplied
         if (options.Files.Count == 0)
@@ -125,8 +127,7 @@ internal static class RenderCommand
             !format.Equals("png", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
-                $"render: unsupported --format value '{format}'. Valid values are: svg, png.",
-                nameof(context));
+                $"render: unsupported --format value '{format}'. Valid values are: svg, png.");
         }
 
         IRenderer renderer = format.Equals("png", StringComparison.OrdinalIgnoreCase)
@@ -158,21 +159,34 @@ internal static class RenderCommand
 
         // Determine the output directory (default: current directory)
         var outputDir = options.OutputDirectory ?? Directory.GetCurrentDirectory();
-        Directory.CreateDirectory(outputDir);
 
-        // Write each render output to disk
-        foreach (var output in outputs)
+        // Write each render output to disk, creating the output folder first when it does not exist
+        var filePath = outputDir;
+        try
         {
-            var filePath = Path.Combine(outputDir, output.SuggestedFileName);
-            context.WriteLine($"  Writing {filePath}");
-            await using var fileStream = File.Create(filePath);
-            await output.Data.CopyToAsync(fileStream).ConfigureAwait(false);
-
-            // Surface any layout-quality warnings for this view.
-            foreach (var warning in output.Warnings)
+            foreach (var output in outputs)
             {
-                context.WriteLine($"  warning: {warning}");
+                filePath = Path.Combine(outputDir, output.SuggestedFileName);
+                context.WriteLine($"  Writing {filePath}");
+                PathHelpers.CreateParentDirectory(filePath);
+                await using var fileStream = File.Create(filePath);
+                await output.Data.CopyToAsync(fileStream).ConfigureAwait(false);
+
+                // Surface any layout-quality warnings for this view.
+                foreach (var warning in output.Warnings)
+                {
+                    context.WriteLine($"  warning: {warning}");
+                }
             }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
+                                         or ArgumentException)
+        {
+            // Covers cases such as '--output' naming an existing file (so the folder cannot be
+            // created), a read-only/locked target, or a malformed path, surfacing a clean error
+            // instead of an unhandled exception with a stack trace.
+            context.WriteError($"render: failed to write output file '{filePath}': {ex.Message}");
+            return;
         }
 
         // Surface empty-view warnings (files are still written so existing outputs are replaced);

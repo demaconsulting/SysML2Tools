@@ -77,11 +77,6 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
-# Node.js
-node_modules/
-package-lock.json
-npm-debug.log
-
 # Python
 __pycache__/
 *.py[cod]
@@ -115,8 +110,6 @@ AGENT_REPORT_*.md
 
 # StdlibGen debug output (regenerated on every build, not committed)
 stdlib.json
-
-mermaid-filter.err
 
 # OS
 .DS_Store

@@ -97,8 +97,9 @@ Entry point for the render command. Steps:
    synthesized in step 5; `options.ViewName` unchanged otherwise), and a `diagnostics` list
    that collects one empty-view warning per view whose diagram contains nothing renderable.
 10. Writes a "No views found" message and returns when `outputs` is empty.
-11. Resolves the output directory (defaults to `Directory.GetCurrentDirectory()`), creates
-    it via `Directory.CreateDirectory`, and writes each `RenderOutput.Data` stream to a
+11. Resolves the output directory (defaults to `Directory.GetCurrentDirectory()`) and, for each
+    `RenderOutput`, calls `PathHelpers.CreateParentDirectory` on the file path (creating the
+    output folder when it does not exist) and writes its `Data` stream to a
     file named `RenderOutput.SuggestedFileName`, followed by that output's warnings as
     `  warning: <text>` lines: the layout warnings (including the layout engine's own, such as the hint
     that a very large scope was routed with a reduced effort), and, for a PNG larger than the raster backend's
@@ -153,8 +154,11 @@ future-locale story, which applies identically here.
 - Unsupported `--format` value: `ArgumentException` is thrown naming the bad value and the
   valid values (`svg`, `png`); propagates to `Program.Main`'s expected-exception handler.
 - No view declarations: informational message; no output files written; returns normally.
-- File system errors (e.g., permission denied): propagate as `IOException`; handled by
-  `Program.Main`'s outer exception handler.
+- File system errors (an output folder that cannot be created because a file has its name,
+  permission denied, a malformed path): the `IOException`, `UnauthorizedAccessException`,
+  `NotSupportedException`, or `ArgumentException` is caught around the write loop and reported
+  via `context.WriteError` as `render: failed to write output file '<path>': <message>` (exit
+  code 1), and the method returns without writing further files.
 - Dynamic-view flag validation (`TryProcessDynamicView`): `--filter` without
   `--view-type`/`--view-target`, `--view-type`/`--view-target` supplied alone, and
   `--view-type`/`--view-target` combined with `--view`/`--auto` are each reported via
@@ -181,6 +185,8 @@ future-locale story, which applies identically here.
   default monochrome theme (derived from `Themes.Light` in `DemaConsulting.Rendering.Abstractions`)
 - `Context`/`RenderCommandOptions`/`RenderArgumentParser` (in `DemaConsulting.SysML2Tools.Cli`
   and `DemaConsulting.SysML2Tools.Render`) — reads arguments; writes output
+- `PathHelpers` (in `DemaConsulting.SysML2Tools.Utilities`) — `CreateParentDirectory` creates the
+  output folder before each diagram file is written
 
 #### Callers
 

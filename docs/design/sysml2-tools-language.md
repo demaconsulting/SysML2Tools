@@ -136,7 +136,7 @@ and diagnostics.
 
 ## Dependencies
 
-- **Antlr4.Runtime.Standard** — ANTLR4 C# runtime; provides `AntlrInputStream`,
+- **Antlr4.Runtime.Standard** (runtime OTS) — ANTLR4 C# runtime; provides `AntlrInputStream`,
   `CommonTokenStream`, `IAntlrErrorListener<T>`, and the infrastructure for running
   the pre-generated `SysMLv2Lexer` and `SysMLv2Parser`. See *ANTLR4 Integration Design*.
 - **System.Text.Json** — UTF-8 JSON serialization for `AstSerializer`/`AstDeserializer`

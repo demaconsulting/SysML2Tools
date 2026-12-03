@@ -350,6 +350,177 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Test that --log and --results write into folders that do not exist yet, creating them.
+    /// </summary>
+    [Fact]
+    public void SysML2Tools_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange: log and results paths below folders that do not exist
+        var rootDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        var logFile = Path.Combine(rootDir, "logs", "tool.log");
+        var resultsFile = Path.Combine(rootDir, "results", "validation.trx");
+
+        try
+        {
+            // Act: run validation with both output files in missing folders
+            var exitCode = Runner.Run(
+                out _,
+                "dotnet",
+                _dllPath,
+                "--validate",
+                "--log",
+                logFile,
+                "--results",
+                resultsFile);
+
+            // Assert: success, and both files were written into the new folders
+            Assert.Equal(0, exitCode);
+            Assert.Contains("Total Tests:", File.ReadAllText(logFile));
+            Assert.Contains("<TestRun", File.ReadAllText(resultsFile));
+        }
+        finally
+        {
+            if (Directory.Exists(rootDir))
+            {
+                Directory.Delete(rootDir, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where a folder of the log file must be
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        try
+        {
+            // Act: run the tool with a log file below the blocking file
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                _dllPath,
+                "--log",
+                Path.Combine(blockingFile, "sub", "tool.log"));
+
+            // Assert: a single error line and exit code 1, not a crash
+            Assert.Equal(1, exitCode);
+            Assert.StartsWith("Error: Failed to open log file", output.Trim());
+            Assert.DoesNotContain("Unexpected error", output);
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+        }
+    }
+
+    /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where a folder of the results file must be
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        try
+        {
+            // Act: run validation with the results file below the blocking file
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                _dllPath,
+                "--validate",
+                "--results",
+                Path.Combine(blockingFile, "sub", "validation.trx"));
+
+            // Assert: the tests ran, the write failure is an error line, and the exit code is 1, not a crash
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Total Tests:", output);
+            Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Unexpected error", output);
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+        }
+    }
+
+    /// <summary>
+    ///     Test that a render output folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a model with a view, and a file that stands where the output folder must be
+        var workDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        Directory.CreateDirectory(workDir);
+        var modelFile = Path.Combine(workDir, "model.sysml");
+        File.WriteAllText(modelFile, "package RenderTest { part def Block1 {} view def GeneralView {} }");
+        var blockingFile = Path.Combine(workDir, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        try
+        {
+            // Act: render into a folder below the blocking file
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                _dllPath,
+                "render",
+                "--output",
+                Path.Combine(blockingFile, "sub"),
+                modelFile);
+
+            // Assert: the failure is a command error line and the exit code is 1, not a crash
+            Assert.Equal(1, exitCode);
+            Assert.Contains("render: failed to write output file", output);
+            Assert.DoesNotContain("Unexpected error", output);
+        }
+        finally
+        {
+            Directory.Delete(workDir, true);
+        }
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
+    /// </summary>
+    [Fact]
+    public void SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Arrange: an empty working folder, so a stray file named '--silent' would be visible
+        var workDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        Directory.CreateDirectory(workDir);
+
+        try
+        {
+            // Act: run the tool with another option where the log file name belongs
+            var exitCode = Runner.RunInDirectory(
+                out var output,
+                workDir,
+                "dotnet",
+                _dllPath,
+                "--log",
+                "--silent");
+
+            // Assert: exit code 1, the plain missing-value message, and no file created
+            Assert.Equal(1, exitCode);
+            Assert.Equal("Error: --log requires a filename argument", output.Trim());
+            Assert.Empty(Directory.GetFileSystemEntries(workDir));
+        }
+        finally
+        {
+            Directory.Delete(workDir, true);
+        }
+    }
+
+    /// <summary>
     ///     Test that validate with depth flag outputs headings at the specified depth.
     /// </summary>
     [Fact]

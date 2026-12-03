@@ -52,7 +52,8 @@ internal static class RenderArgumentParser
     /// <returns>The parsed <see cref="RenderCommandOptions"/>.</returns>
     /// <exception cref="ArgumentException">
     ///     Thrown when an unrecognized flag is supplied, or a recognized flag requiring a value is
-    ///     missing one.
+    ///     missing one (another option of the tool in place of the value counts as missing). The
+    ///     exception has no parameter name.
     /// </exception>
     public static RenderCommandOptions Parse(IReadOnlyList<string> commandArgs)
     {
@@ -120,7 +121,7 @@ internal static class RenderArgumentParser
                     if (arg.StartsWith("-", StringComparison.Ordinal))
                     {
                         throw new ArgumentException(
-                            $"Unsupported argument '{arg}' for the 'render' command.", nameof(commandArgs));
+                            $"Unsupported argument '{arg}' for the 'render' command.");
                     }
 
                     files.Add(arg);

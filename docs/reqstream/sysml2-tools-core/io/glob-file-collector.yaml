@@ -21,6 +21,8 @@ sections:
           Users need to target file sets both narrowly (a single directory) and broadly (an
           entire directory tree) using familiar glob syntax; recursive matching is the
           capability the prior lint-only hand-rolled resolver lacked entirely.
+        children:
+          - SysML2Tools-OTS-FileSystemGlobbing-Match
         tests:
           - GlobFileCollector_Collect_BasicGlob_ReturnsMatchingFiles
           - GlobFileCollector_Collect_RecursiveGlob_ReturnsNestedFiles

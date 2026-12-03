@@ -58,7 +58,7 @@ level of the first heading, as [[#depth]] shows.
 extension chooses the format. `.trx` writes a Visual Studio TRX file and
 `.xml` writes JUnit XML, both readable by CI test-report tasks. Any other
 extension is an error after the tests ran ([[#bad-extension]]).
-The folder of the file must exist.
+A missing folder of the file is created.
 
 **Evidence.** The tests have stable names, such as
 `TemplateTool_VersionDisplay` and `SysML2Tools_LintSelfTest`, so a

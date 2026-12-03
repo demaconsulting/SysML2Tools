@@ -209,6 +209,100 @@ public class ContextTests
     }
 
     /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Act: parse an unknown argument
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        Assert.Equal("Unsupported argument '--unknown'", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that every command's argument errors carry no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_CommandArgumentErrors_MessagesHaveNoParameterName()
+    {
+        // Arrange: one invalid invocation of each command parser and of the shared value helpers
+        string[][] invocations =
+        [
+            ["lint", "--auto"],
+            ["render", "--kind"],
+            ["export", "--view"],
+            ["query", "list", "--auto"],
+            ["query", "bogus"],
+            ["query", "impact", "--walk-depth", "zero"],
+            ["--depth", "abc"]
+        ];
+
+        // Act & Assert: every message is free of the "(Parameter '...')" suffix
+        Assert.All(invocations, args =>
+        {
+            var exception = Assert.Throws<ArgumentException>(() => Context.Create(args));
+            Assert.DoesNotContain("(Parameter", exception.Message);
+            Assert.Null(exception.ParamName);
+        });
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: the usual missing-value error is reported instead of taking '--silent' as the file name
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --results value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the results file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--results", "--validate"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--results requires a results filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a command-scoped option given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByCommandOption_ThrowsArgumentException()
+    {
+        // Act: give an option of the render command where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["render", "--log", "--auto", "model.sysml"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act: give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
     ///     Test creating a context with --log flag but no value throws exception.
     /// </summary>
     [Fact]
@@ -525,6 +619,57 @@ public class ContextTests
     }
 
     /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below a folder that does not exist
+        var rootDir = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}");
+        var logFile = Path.Combine(rootDir, "missing", "output.log");
+        try
+        {
+            // Act: open the log and write to it
+            using (var context = Context.Create(["--silent", "--log", logFile]))
+            {
+                context.WriteLine("Test message");
+            }
+
+            // Assert: the folder and the log file were created
+            Assert.Contains("Test message", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (Directory.Exists(rootDir))
+            {
+                Directory.Delete(rootDir, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that --log reports an InvalidOperationException when the folder of the log file cannot be created.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException()
+    {
+        // Arrange: a file that stands where a folder of the log file must be
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        try
+        {
+            // Act & Assert: the usual log-open error is reported
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                Context.Create(["--log", Path.Combine(blockingFile, "sub", "output.log")]));
+            Assert.StartsWith("Failed to open log file", exception.Message);
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+        }
+    }
+
+    /// <summary>
     ///     Test creating a context with the render command sets Command to SysmlCommand.Render.
     /// </summary>
     [Fact]
@@ -615,6 +760,34 @@ public class ContextTests
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => Context.Create(["render", "--output"]));
         Assert.Contains("--output", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a render option given in place of the --view value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_RenderCommand_ViewFollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give the --auto option where the view name belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["render", "--view", "--auto", "model.sysml"]));
+
+        // Assert: the usual missing-value error is reported instead of a view named '--auto'
+        Assert.Equal("--view requires a view name argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a render value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_RenderCommand_DashPrefixedValue_SetsOutputDirectory()
+    {
+        // Act: give an output folder name that starts with '-' but is not an option name
+        using var context = Context.Create(["render", "--output", "-diagrams", "model.sysml"]);
+
+        // Assert: the value is taken as the output folder
+        Assert.Equal("-diagrams", context.Render!.OutputDirectory);
+        Assert.Equal(0, context.ExitCode);
     }
 
     /// <summary>
@@ -736,6 +909,20 @@ public class ContextTests
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => Context.Create(["export", "--output"]));
         Assert.Contains("--output", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an export option given in place of the --output value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ExportCommand_OutputFollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give the --include-stdlib option where the output file name belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["export", "--output", "--include-stdlib", "model.sysml"]));
+
+        // Assert: the usual missing-value error is reported instead of a file named '--include-stdlib'
+        Assert.Equal("--output requires an output file path argument", exception.Message);
     }
 
     /// <summary>
@@ -1152,6 +1339,48 @@ public class ContextTests
         var exception = Assert.Throws<ArgumentException>(
             () => Context.Create(["query", "list", "--output"]));
         Assert.Contains("--output", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a query option given in place of the --output value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_QueryCommand_OutputFollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give the --include-stdlib option where the output file name belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["query", "list", "--output", "--include-stdlib", "model.sysml"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--output requires an output file path argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a query option given in place of the --name value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_QueryCommand_NameFollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give the --kind option where the name filter belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["query", "find", "--name", "--kind", "part", "model.sysml"]));
+
+        // Assert: the usual missing-value error is reported instead of a name filter of '--kind'
+        Assert.Equal("--name requires a name filter argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a query value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_QueryCommand_DashPrefixedValue_SetsNameFilter()
+    {
+        // Act: give a name filter that starts with '-' but is not an option name
+        using var context = Context.Create(["query", "find", "--name", "-Sensor", "model.sysml"]);
+
+        // Assert: the value is taken as the name filter
+        Assert.Equal("-Sensor", context.Query!.NameFilter);
+        Assert.Equal(0, context.ExitCode);
     }
 
     /// <summary>

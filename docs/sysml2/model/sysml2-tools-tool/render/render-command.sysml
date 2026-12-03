@@ -23,5 +23,7 @@ package SysML2ToolsTool_RenderCommand {
         dependency RenderCommand to SysML2ToolsCore_GlobFileCollector::GlobFileCollector;
         dependency RenderCommand to SysML2ToolsStdlib_StdlibProvider::StdlibProvider;
         dependency RenderCommand to SysML2ToolsLanguage_WorkspaceLoader::WorkspaceLoader;
+        // Creates the output folder before writing the diagram files.
+        dependency RenderCommand to SysML2ToolsTool_PathHelpers::PathHelpers;
     }
 }

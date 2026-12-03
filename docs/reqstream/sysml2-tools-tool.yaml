@@ -135,6 +135,47 @@ sections:
           - Template-Cli-ErrorOutput
         tests:
           - SysML2Tools_UnknownArgument_Provided_ReturnsError
+          - SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue
+
+      - id: Template-System-ErrorReporting
+        title: >-
+          The tool shall report an expected failure, such as an invalid argument or a file that
+          cannot be written, as an error message with exit code 1 instead of crashing.
+        tags: [system]
+        justification: |
+          A one-line message that names the problem lets users correct their input, and exit
+          code 1 lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code
+          hides the cause and looks like a defect in the tool.
+        children:
+          - Template-Program-ExpectedErrors
+          - Template-Cli-InvalidArgs
+        tests:
+          - SysML2Tools_LogFlag_FollowedByOption_ReportsMissingValue
+          - SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError
+          - SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError
+          - SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError
+
+      - id: Template-System-OutputFolder
+        title: >-
+          The tool shall create the missing folder of every file it writes before writing it, and
+          report an error with exit code 1 when the folder cannot be created.
+        tags: [system]
+        justification: |
+          Users and CI pipelines commonly direct output into a folder that a later step collects,
+          such as `artifacts/logs/`. Creating the folder is the conventional behavior of
+          command-line tools; failing with an unhandled exception would lose the run's evidence.
+        children:
+          - Template-Utilities-OutputFolder
+          - Template-Cli-Log
+          - Template-SelfTest-ResultsOutput
+          - SysML2Tools-Tool-Render-OutputFolder
+          - SysML2Tools-Tool-Query-OutputFolder
+          - SysML2Tools-Tool-Export-OutputFolder
+        tests:
+          - SysML2Tools_OutputFiles_MissingFolder_CreatesFolders
+          - SysML2Tools_LogFlag_FolderCannotBeCreated_ReportsError
+          - SysML2Tools_ResultsFlag_FolderCannotBeCreated_ReportsError
+          - SysML2Tools_RenderOutputFlag_FolderCannotBeCreated_ReportsError
 
       - id: Template-System-Results
         title: >-

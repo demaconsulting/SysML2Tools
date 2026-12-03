@@ -55,9 +55,10 @@ Local items have parallel artifacts in:
 
 OTS items have parallel artifacts in:
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
-- Design: `docs/design/ots/{ots-name}.md`
-- Verification: `docs/verification/ots/{ots-name}.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml` (runtime OTS) or `docs/reqstream/ots/tools/{tool-name}.yaml`
+  (OTS tools)
+- Design: `docs/design/ots/{ots-name}.md` or `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/{ots-name}.md` or `docs/verification/ots/tools/{tool-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 

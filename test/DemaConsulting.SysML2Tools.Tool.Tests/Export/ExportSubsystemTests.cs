@@ -409,6 +409,48 @@ public class ExportSubsystemTests
         }
     }
 
+    /// <summary>
+    ///     --output whose folder cannot be created (a file has its name) is reported as one command error
+    ///     line and exit code 1 through <see cref="Program.Main"/>, not as an unexpected error.
+    /// </summary>
+    [Fact]
+    public async Task ExportSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne()
+    {
+        // Arrange: a model file, and a file that stands where the folder of the output file must be
+        var modelFile = Path.Combine(Path.GetTempPath(), $"export_test_{Guid.NewGuid():N}.sysml");
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"export_test_{Guid.NewGuid():N}.txt");
+        await File.WriteAllTextAsync(modelFile, Fixture, TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(blockingFile, "not a folder", TestContext.Current.CancellationToken);
+        var outputFile = Path.Combine(blockingFile, "sub", "out.json");
+
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: export into a folder below the blocking file
+            var exitCode = await Program.Main(["export", "--format", "json", "--output", outputFile, modelFile]);
+
+            // Assert: one command error line, exit code 1, and no unexpected-error report
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, exitCode);
+            Assert.StartsWith($"export: failed to write output file '{outputFile}'", error);
+            Assert.Single(error.Split('\n'));
+            Assert.DoesNotContain("Unexpected error", error);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            File.Delete(modelFile);
+            File.Delete(blockingFile);
+        }
+    }
+
     // ---- --target / --filter ----
 
     /// <summary>

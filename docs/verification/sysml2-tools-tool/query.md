@@ -38,7 +38,9 @@ renderer behavior, and Core-side file-export helper behavior are verified separa
   unrecognized `--format` value produces an `ArgumentException`.
 - `--depth` and `--heading` affect Markdown output only and leave `--format json` output
   unchanged.
-- `--output <file>` writes the rendered document to the named file instead of stdout.
+- `--output <file>` writes the rendered document to the named file instead of stdout, creating
+  its folder when missing; a folder that cannot be created is a `failed to write output file`
+  error with exit code 1.
 - Help output remains localized through `QueryStrings`, including the workflow note, example
   invocations, schema hints, and the `--output` help text.
 - `--include-connections` is accepted by the CLI without any Tool-side parsing (it is forwarded
@@ -142,6 +144,17 @@ and deterministic order for the same query.
 
 Verifies `--output <path>` writes the rendered document to the named file and that stdout does
 not contain the query body.
+
+#### QuerySubsystem_OutputInMissingFolder_CreatesFolderAndWritesFile
+
+Runs `query list --output <path>` through `Program.Main` with the file two folder levels below a
+folder that does not exist, and verifies exit code 0 and that the file holds the report.
+
+#### QuerySubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne
+
+Runs `query list --output <file>/sub/list.md` through `Program.Main`, where `<file>` is an
+existing temporary file, and verifies exit code 1 and a single stderr line starting with
+`query list: failed to write output file '<path>'`, with no `Unexpected error`.
 
 #### QueryVerbsTests.cs
 

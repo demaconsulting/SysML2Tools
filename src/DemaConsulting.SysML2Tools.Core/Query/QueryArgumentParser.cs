@@ -33,6 +33,26 @@ namespace DemaConsulting.SysML2Tools.Query;
 public static class QueryArgumentParser
 {
     /// <summary>
+    ///     Every option name this parser recognizes; keep in step with the switch in <see cref="Parse"/>.
+    /// </summary>
+    /// <remarks>
+    ///     Used to reject a query option given in place of another option's value (for example
+    ///     <c>--name --kind part</c>), which would otherwise be taken as the value.
+    /// </remarks>
+    private static readonly HashSet<string> OptionNames = new(StringComparer.Ordinal)
+    {
+        "--element", "-e",
+        "--direction",
+        "--kind",
+        "--name",
+        "--format",
+        "--walk-depth",
+        "--heading",
+        "--include-stdlib",
+        "--include-connections"
+    };
+
+    /// <summary>
     ///     Parses a token list into a <see cref="QueryOptions"/> instance plus any trailing
     ///     positional (non-flag) tokens.
     /// </summary>
@@ -52,8 +72,10 @@ public static class QueryArgumentParser
     /// </returns>
     /// <exception cref="ArgumentException">
     ///     Thrown when no verb token is present and <paramref name="helpRequested"/> is
-    ///     <see langword="false"/>; when the first token is not a recognized verb; or when an
-    ///     unrecognized flag is supplied.
+    ///     <see langword="false"/>; when the first token is not a recognized verb; when an
+    ///     unrecognized flag is supplied; or when a flag that takes a value has none (another
+    ///     query option in place of the value counts as none). The exception has no parameter
+    ///     name, so a command-line caller can print its message as is.
     /// </exception>
     public static (QueryOptions? Options, IReadOnlyList<string> Files) Parse(
         IReadOnlyList<string> commandArgs, bool helpRequested)
@@ -78,6 +100,14 @@ public static class QueryArgumentParser
             throw new ArgumentException(
                 $"query: expected a verb as the first argument, but found '{verbToken}'. " +
                 $"Valid verbs are: {string.Join(", ", QueryVerbParsing.AllTokens)}.");
+        }
+
+        // Reject an unknown verb here, without a parameter name, so a command-line caller can print
+        // the message as is (QueryVerbParsing.Parse names its 'token' parameter in its exception)
+        if (!QueryVerbParsing.AllTokens.Contains(verbToken, StringComparer.Ordinal))
+        {
+            throw new ArgumentException(
+                $"Unsupported query verb '{verbToken}'. Valid verbs are: {string.Join(", ", QueryVerbParsing.AllTokens)}.");
         }
 
         var verb = QueryVerbParsing.Parse(verbToken);
@@ -146,7 +176,7 @@ public static class QueryArgumentParser
                     if (arg.StartsWith("-", StringComparison.Ordinal))
                     {
                         throw new ArgumentException(
-                            $"Unsupported argument '{arg}' for the 'query' command.", nameof(commandArgs));
+                            $"Unsupported argument '{arg}' for the 'query' command.");
                     }
 
                     files.Add(arg);
@@ -181,7 +211,10 @@ public static class QueryArgumentParser
     /// </param>
     /// <param name="description">Description of what's required, used in error messages.</param>
     /// <returns>The argument value.</returns>
-    /// <exception cref="ArgumentException">Thrown when no value is available at <paramref name="index"/>.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when no value is available at <paramref name="index"/>, or the token there is one of
+    ///     the query options this parser recognizes. The exception has no parameter name.
+    /// </exception>
     /// <remarks>
     ///     A minimal, private duplicate of the Tool project's own
     ///     <c>Cli.CliArgumentHelpers.GetRequiredStringArgument</c>, kept local to this one file
@@ -189,7 +222,10 @@ public static class QueryArgumentParser
     ///     cannot reference the Tool project's <c>Cli</c> namespace, and moving that shared
     ///     helper into this project would touch three unrelated Tool-only parsers
     ///     (<c>RenderArgumentParser</c>, <c>ExportArgumentParser</c>, <c>GlobalArgumentParser</c>)
-    ///     purely for this one caller's benefit.
+    ///     purely for this one caller's benefit. A query option in place of the value (for example
+    ///     <c>--name --kind</c>) is a missing value rather than the value; any other token, including
+    ///     one that starts with <c>-</c>, is accepted. A caller's own options are stripped before the
+    ///     tokens reach this parser, so only the query options are checked here.
     /// </remarks>
     private static string GetRequiredStringArgument(
         string arg,
@@ -197,9 +233,11 @@ public static class QueryArgumentParser
         ref int index,
         string description)
     {
-        if (index >= args.Count)
+        // A missing value, or another query option in its place, is a missing value
+        if (index >= args.Count || OptionNames.Contains(args[index]))
         {
-            throw new ArgumentException($"{arg} requires {description}", nameof(args));
+            // No parameter name: a command-line caller prints the message as is
+            throw new ArgumentException($"{arg} requires {description}");
         }
 
         return args[index++];
@@ -219,8 +257,8 @@ public static class QueryArgumentParser
     /// <param name="max">Maximum valid value (inclusive).</param>
     /// <returns>The argument value as an integer in [<paramref name="min"/>, <paramref name="max"/>].</returns>
     /// <exception cref="ArgumentException">
-    ///     Thrown when no value is available at <paramref name="index"/>, or the value is not an
-    ///     integer within range.
+    ///     Thrown when no value is available at <paramref name="index"/>, the token there is one of the
+    ///     query options, or the value is not an integer within range. The exception has no parameter name.
     /// </exception>
     /// <remarks>
     ///     A minimal, private duplicate of the Tool project's own
@@ -238,7 +276,7 @@ public static class QueryArgumentParser
         var value = GetRequiredStringArgument(arg, args, ref index, description);
         if (!int.TryParse(value, out var result) || result < min || result > max)
         {
-            throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}", nameof(args));
+            throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}");
         }
 
         return result;
