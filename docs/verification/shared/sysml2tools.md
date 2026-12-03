@@ -6,9 +6,8 @@ in the SysML2Tools Shared Package Software Requirements document.
 
 ### Required Functionality
 
-The published SysML2Tools tool lints the SysML2 architecture model under `docs/sysml2/`, reporting
-syntax errors, and with `--strict-unresolved` unresolved references, as errors, and renders each view declared in
-`docs/sysml2/views/design-views.sysml` to an SVG diagram embedded in the design documentation.
+The published SysML2Tools tool loads a valid SysML2 model without reporting errors, and renders each view
+declared in `docs/sysml2/views/design-views.sysml` to an SVG diagram embedded in the design documentation.
 Both behaviors run in the same CI pipeline that produces the compiled Design document, so a
 successful pipeline run is evidence that SysML2Tools executed without error.
 
@@ -40,7 +39,9 @@ as duplicate root packages do not change the exit code, so the output scan in
 non-trivial size, and is well-formed XML with an `<svg>` root element
 (`SysML2Tools_SoftwareStructureViewSvg`), before Pandoc compiles the Design document, which embeds
 those SVG files by filename. A CI build failure at any of these steps is evidence that SysML2Tools
-did not produce the required model validation or diagrams against the real model.
+did not produce the required model validation or diagrams against the real model. The strict lint in
+`lint.ps1` writes no test result, so it is a build gate rather than linked evidence: the lint requirement
+is limited to what `SysML2Tools_LintSelfTest` proves.
 
 ### Test Scenarios
 
@@ -52,8 +53,8 @@ it writes one embedded, valid model fixture to a temporary file and loads it.
 **Expected**: The test passes when loading the valid fixture reports no error-level diagnostics.
 It does not load an invalid model and does not check how unresolved references are reported.
 
-**Requirement coverage**: `SysML2Tools-Shared-SysML2Tools-Lint` (the tool lints a valid model without
-errors; error and warning detection on the real model is evidenced by `lint.ps1`, see above).
+**Requirement coverage**: `SysML2Tools-Shared-SysML2Tools-Lint` (the tool loads a valid model without
+errors).
 
 #### SysML2Tools_RenderSvgSelfTest
 

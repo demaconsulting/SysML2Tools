@@ -15,7 +15,7 @@ Requirements:
 
 | Requirement | Feature Consumed |
 | :--- | :--- |
-| `SysML2Tools-Shared-SysML2Tools-Lint` | `lint --strict-unresolved` checks the model for errors |
+| `SysML2Tools-Shared-SysML2Tools-Lint` | `lint` loads a valid model without reporting errors |
 | `SysML2Tools-Shared-SysML2Tools-Render` | `render --format svg` draws the declared views as SVG files |
 
 - **Lint** (`lint --strict-unresolved 'docs/sysml2/**/*.sysml'`) — reports syntax errors and, with

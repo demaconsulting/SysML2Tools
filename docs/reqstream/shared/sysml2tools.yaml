@@ -14,13 +14,14 @@ sections:
       - title: SysML2Tools Requirements
         requirements:
           - id: SysML2Tools-Shared-SysML2Tools-Lint
-            title: SysML2Tools shall lint the SysML2 model, reporting syntax errors, and with --strict-unresolved unresolved references, as errors.
+            title: SysML2Tools shall load a valid SysML2 model without reporting errors.
             justification: |
-              Linting the model in CI catches broken references and syntax errors in the
-              architecture model before they reach the generated documentation. The pinned
-              release supports --strict-unresolved, which turns unresolved references into
-              errors; other warnings (for example duplicate root packages) do not change the
-              exit code, so lint.ps1 also fails on any remaining warning line.
+              The architecture model is linted in CI, so the released tool must load a valid
+              model without false errors; otherwise the lint gate would block every build.
+              This requirement covers only what the released tool's lint self-test proves.
+              The strict lint of this repository's model (lint.ps1 with --strict-unresolved,
+              failing on any error or warning) is a CI gate that fails the build directly; it
+              writes no test result, so it is not evidence for this requirement.
             tags: [shared]
             tests:
               - sysml2tools-self-validation@SysML2Tools_LintSelfTest
