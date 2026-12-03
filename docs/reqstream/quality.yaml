@@ -108,8 +108,8 @@ sections:
           detection without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
-          - SysML2Tools-OTS-SysML2Tools-Lint
-          - SysML2Tools-OTS-SysML2Tools-Render
+          - SysML2Tools-Shared-SysML2Tools-Lint
+          - SysML2Tools-Shared-SysML2Tools-Render
 
       - id: SysML2Tools-Quality-Linting
         title: The repository shall lint its YAML, Markdown, and spelling on every CI run and fail on any finding.

@@ -51,7 +51,7 @@ it writes one embedded, valid model fixture to a temporary file and loads it.
 **Expected**: The test passes when loading the valid fixture reports no error-level diagnostics.
 It does not load an invalid model and does not check how unresolved references are reported.
 
-**Requirement coverage**: `SysML2Tools-OTS-SysML2Tools-Lint` (the tool lints a valid model without
+**Requirement coverage**: `SysML2Tools-Shared-SysML2Tools-Lint` (the tool lints a valid model without
 errors; error and warning detection on the real model is evidenced by `lint.ps1`, see above).
 
 #### SysML2Tools_RenderSvgSelfTest
@@ -62,7 +62,7 @@ self-test: it loads the same embedded, valid model fixture and renders it to SVG
 **Expected**: The test passes when the workspace loads and at least one non-empty SVG output is
 produced.
 
-**Requirement coverage**: `SysML2Tools-OTS-SysML2Tools-Render`.
+**Requirement coverage**: `SysML2Tools-Shared-SysML2Tools-Render`.
 
 #### SysML2Tools_SoftwareStructureViewSvg
 
@@ -73,10 +73,10 @@ model, then FileAssert checks the resulting file at
 **Expected**: Exactly one file exists at that path, it is at least 100 bytes, and it is
 well-formed XML with a root element named `svg`.
 
-**Requirement coverage**: `SysML2Tools-OTS-SysML2Tools-Render`.
+**Requirement coverage**: `SysML2Tools-Shared-SysML2Tools-Render`.
 
 ### Requirements Coverage
 
-- **`SysML2Tools-OTS-SysML2Tools-Lint`**: SysML2Tools_LintSelfTest
-- **`SysML2Tools-OTS-SysML2Tools-Render`**: SysML2Tools_RenderSvgSelfTest,
+- **`SysML2Tools-Shared-SysML2Tools-Lint`**: SysML2Tools_LintSelfTest
+- **`SysML2Tools-Shared-SysML2Tools-Render`**: SysML2Tools_RenderSvgSelfTest,
   SysML2Tools_SoftwareStructureViewSvg

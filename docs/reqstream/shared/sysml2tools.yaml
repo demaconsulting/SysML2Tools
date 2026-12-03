@@ -11,7 +11,7 @@ sections:
     sections:
       - title: SysML2Tools Requirements
         requirements:
-          - id: SysML2Tools-OTS-SysML2Tools-Lint
+          - id: SysML2Tools-Shared-SysML2Tools-Lint
             title: SysML2Tools shall lint the SysML2 model, reporting syntax errors, and with --strict-unresolved unresolved references, as errors.
             justification: |
               Linting the model in CI catches broken references and syntax errors in the
@@ -23,7 +23,7 @@ sections:
             tests:
               - sysml2tools-self-validation@SysML2Tools_LintSelfTest
 
-          - id: SysML2Tools-OTS-SysML2Tools-Render
+          - id: SysML2Tools-Shared-SysML2Tools-Render
             title: SysML2Tools shall render the declared views to SVG diagrams.
             justification: |
               The rendered diagrams are embedded in the design documentation, so a failure to

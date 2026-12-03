@@ -71,7 +71,7 @@ includes:
   - docs/reqstream/ots/file-system-globbing.yaml
   - docs/reqstream/ots/help-cards.yaml
   - docs/reqstream/ots/test-results.yaml
-  - docs/reqstream/ots/sysml2tools.yaml
+  - docs/reqstream/shared/sysml2tools.yaml
   - docs/reqstream/ots/tools/apimark.yaml
   - docs/reqstream/ots/tools/buildmark.yaml
   - docs/reqstream/ots/tools/canvasnet.yaml

@@ -47,9 +47,9 @@ package OtsDependencies {
         doc /* OTS: SysML2Tools published tool used to lint and render the architecture model under docs/sysml2 (distinct from the in-repository build under test). */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/sysml2tools.md");
-            verificationFiles = ("docs/verification/ots/sysml2tools.md");
-            requirementFiles = ("docs/reqstream/ots/sysml2tools.yaml");
+            designFiles = ("docs/design/shared/sysml2tools.md");
+            verificationFiles = ("docs/verification/shared/sysml2tools.md");
+            requirementFiles = ("docs/reqstream/shared/sysml2tools.yaml");
         }
     }
 

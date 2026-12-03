@@ -88,7 +88,7 @@ input-files:
   - docs/verification/ots/file-system-globbing.md
   - docs/verification/ots/help-cards.md
   - docs/verification/ots/test-results.md
-  - docs/verification/ots/sysml2tools.md
+  - docs/verification/shared/sysml2tools.md
   - docs/verification/ots/tools/apimark.md
   - docs/verification/ots/tools/buildmark.md
   - docs/verification/ots/tools/canvasnet.md
