@@ -1,5 +1,5 @@
 ---
-# Root requirements file - includes all system, unit, platform, and OTS requirements
+# Root requirements file - includes all system, unit, platform, OTS, and Shared Package requirements
 #
 # root-tags: requirements carrying any of these tags are treated as traceability roots.
 # `dotnet reqstream --requirements requirements.yaml --enforce` reports any requirement
@@ -71,7 +71,6 @@ includes:
   - docs/reqstream/ots/file-system-globbing.yaml
   - docs/reqstream/ots/help-cards.yaml
   - docs/reqstream/ots/test-results.yaml
-  - docs/reqstream/shared/sysml2tools.yaml
   - docs/reqstream/ots/tools/apimark.yaml
   - docs/reqstream/ots/tools/buildmark.yaml
   - docs/reqstream/ots/tools/canvasnet.yaml
@@ -88,3 +87,4 @@ includes:
   - docs/reqstream/ots/tools/weasyprint.yaml
   - docs/reqstream/ots/tools/xunit.yaml
   - docs/reqstream/ots/tools/yamllint.yaml
+  - docs/reqstream/shared/sysml2tools.yaml

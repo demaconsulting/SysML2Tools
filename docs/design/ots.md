@@ -22,8 +22,8 @@ OTS items fall into two categories:
 ![OTS Tools](ToolchainView.svg)
 
 The previous SysML2Tools release, which lints and renders the architecture model of this repository,
-is the repository's own package rather than a third-party item; it keeps its own design document
-in `ots/` (*sysml2tools.md*).
+is the repository's own package rather than a third-party item, so it is a Shared Package (see
+*Shared Package Integration Design*).
 
 ## Runtime OTS Items
 

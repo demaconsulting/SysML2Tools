@@ -1,7 +1,8 @@
 ## SysML2Tools Verification
 
-This document provides the verification evidence for the SysML2Tools OTS software item. Requirements
-for this OTS item are defined in the SysML2Tools OTS Software Requirements document.
+This document provides the verification evidence for the SysML2Tools Shared Package: the previous
+SysML2Tools release that this repository consumes in CI. Requirements for this Shared Package are defined
+in the SysML2Tools Shared Package Software Requirements document.
 
 ### Required Functionality
 
@@ -24,8 +25,8 @@ detected.
 
 The in-repository build of this project also emits self-validation tests with the same names
 (`SysML2Tools_LintSelfTest`, `SysML2Tools_RenderSvgSelfTest`) into its own platform-specific
-`validation-*.trx` files. Those results verify the product under test, not this OTS item, so the
-requirements for this OTS item use the `sysml2tools-self-validation@` source filter to accept only
+`validation-*.trx` files. Those results verify the product under test, not this Shared Package, so the
+requirements for this Shared Package use the `sysml2tools-self-validation@` source filter to accept only
 the results written by the published tool.
 
 Second, `lint.ps1` runs `dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'`

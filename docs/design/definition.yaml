@@ -91,7 +91,6 @@ input-files:
   - docs/design/ots/file-system-globbing.md
   - docs/design/ots/help-cards.md
   - docs/design/ots/test-results.md
-  - docs/design/shared/sysml2tools.md
   - docs/design/ots/tools/apimark.md
   - docs/design/ots/tools/buildmark.md
   - docs/design/ots/tools/canvasnet.md
@@ -108,6 +107,8 @@ input-files:
   - docs/design/ots/tools/weasyprint.md
   - docs/design/ots/tools/xunit.md
   - docs/design/ots/tools/yamllint.md
+  - docs/design/shared.md
+  - docs/design/shared/sysml2tools.md
 template: template.html
 table-of-contents: true
 number-sections: true

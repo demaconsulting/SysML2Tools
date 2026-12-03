@@ -17,7 +17,7 @@ how they are realized.
 
 This document defines the design for each software item in SysML2 Tools —
 full architectural and detailed design for local items (systems, subsystems,
-and units), and integration/usage design for OTS software items. A reviewer
+and units), and integration/usage design for OTS software items and Shared Packages. A reviewer
 should be able to understand how each item satisfies its requirements without
 reading source code.
 
@@ -36,23 +36,25 @@ The runtime OTS software items whose integration design is covered are ANTLR4,
 DemaConsulting.Rendering, FileSystemGlobbing, HelpCards, and TestResults. The OTS tools are ApiMark,
 BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
 SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit, and YamlLint. The previous SysML2Tools release,
-which lints and renders this model, is also covered.
+which lints and renders this model, is covered as a Shared Package.
 
 ## Software Structure
 
 The SysML2 Tools software structure is modeled in SysML v2 under `docs/sysml2/`. The model is the authoritative,
 machine-queryable source for every software item: its purpose, its dependencies, and the location of its source, test,
 design, verification, and requirements artifacts. It has one SysML package per system (`SysML2ToolsLanguage`,
-`SysML2ToolsStdlib`, `SysML2ToolsCore`, and `SysML2ToolsTool`) plus the `OtsDependencies` package of runtime OTS items
-and the `OtsTools` package of OTS tools, and is organized as follows:
+`SysML2ToolsStdlib`, `SysML2ToolsCore`, and `SysML2ToolsTool`) plus the `OtsDependencies` package of runtime OTS items,
+the `OtsTools` package of OTS tools, and the `SharedPackages` package of Shared Packages, and is organized as follows:
 
 - `docs/sysml2/common/` — the shared `SoftwareInfo` metadata definition
 - `docs/sysml2/model/` — one file per system, subsystem, and unit, mirroring the design tree, plus
-  `ots.sysml` for the runtime OTS items and `tools.sysml` for the OTS tools (the `Toolchain`)
+  `ots.sysml` for the runtime OTS items, `tools.sysml` for the OTS tools (the `Toolchain`), and `shared.sysml` for the
+  Shared Packages
 - `docs/sysml2/views/` — the named views rendered into this document
 
 The first diagram below is rendered from the model and shows the four systems and their direct subsystems (one level;
-the units are shown in the subsystem chapters), with the runtime OTS items each system ships, and the second shows the
+the units are shown in the subsystem chapters), with the runtime OTS items each system ships and the Shared Package the
+Tool system's CI consumes, and the second shows the
 OTS tools of the `Toolchain`. Every system and subsystem chapter that follows opens with the diagram of its own system
 or subsystem, and every unit chapter with the diagram of its parent. A subsystem diagram also draws the suppliers of its
 units' dependencies as `«depend»` edges. To learn what a software item is, why it exists, and what it depends on, query
@@ -140,8 +142,8 @@ reviewers an explicit navigation aid from design to code:
     - **utilities/** — Utilities subsystem design
 - **docs/sysml2/** — SysML2 architecture model of the software structure
   - **common/** — shared `SoftwareInfo` metadata definition
-  - **model/** — one `.sysml` file per system, subsystem, and unit (plus `ots.sysml` and `tools.sysml`),
-    mirroring the design tree
+  - **model/** — one `.sysml` file per system, subsystem, and unit (plus `ots.sysml`, `tools.sysml`, and
+    `shared.sysml`), mirroring the design tree
   - **views/** — named views rendered into the design document
 
 ## Document Conventions
@@ -161,7 +163,8 @@ Local software items have corresponding artifacts in parallel directory trees:
 - Requirements: `docs/reqstream/{system-name}.yaml`, `docs/reqstream/{system-name}[/{subsystem-name}...]/{item}.yaml`
 - Design: `docs/design/{system-name}.md`, `docs/design/{system-name}[/{subsystem-name}...]/{item}.md`
 - Model: `docs/sysml2/model/{system-name}.sysml`, `docs/sysml2/model/{system-name}[/{subsystem-name}...]/{item}.sysml`,
-  `docs/sysml2/model/ots.sysml` for the runtime OTS items, and `docs/sysml2/model/tools.sysml` for the OTS tools
+  `docs/sysml2/model/ots.sysml` for the runtime OTS items, `docs/sysml2/model/tools.sysml` for the OTS tools, and
+  `docs/sysml2/model/shared.sysml` for the Shared Packages
 - Verification: `docs/verification/{system-name}.md`, `docs/verification/{system-name}[/{subsystem-name}...]/{item}.md`
 - Source: `src/{SystemName}[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/{SystemName}.Tests[/{SubsystemName}...]/{Item}Tests.cs`
@@ -180,6 +183,13 @@ OTS items have integration/usage design documentation parallel to system folders
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+
+Shared Packages (earlier releases of this program's own packages consumed in CI) have integration/usage design
+documentation parallel to the system and OTS folders:
+
+- Requirements: `docs/reqstream/shared/{package-name}.yaml`
+- Design: `docs/design/shared/{package-name}.md`
+- Verification: `docs/verification/shared/{package-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 

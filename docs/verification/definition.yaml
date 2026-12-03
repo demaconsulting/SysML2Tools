@@ -88,7 +88,6 @@ input-files:
   - docs/verification/ots/file-system-globbing.md
   - docs/verification/ots/help-cards.md
   - docs/verification/ots/test-results.md
-  - docs/verification/shared/sysml2tools.md
   - docs/verification/ots/tools/apimark.md
   - docs/verification/ots/tools/buildmark.md
   - docs/verification/ots/tools/canvasnet.md
@@ -105,6 +104,8 @@ input-files:
   - docs/verification/ots/tools/weasyprint.md
   - docs/verification/ots/tools/xunit.md
   - docs/verification/ots/tools/yamllint.md
+  - docs/verification/shared.md
+  - docs/verification/shared/sysml2tools.md
 template: template.html
 table-of-contents: true
 number-sections: true

@@ -1,7 +1,7 @@
 package OtsTools {
     private import SoftwareItemMetadata::*;
 
-    doc /* Off-the-shelf (OTS) tools that build, test, document, and check SysML2Tools; none of them ships. The previous SysML2Tools release that lints and renders this model is modeled in ots.sysml. */
+    doc /* Off-the-shelf (OTS) tools that build, test, document, and check SysML2Tools; none of them ships. The previous SysML2Tools release that lints and renders this model is a Shared Package in shared.sysml. */
 
     part def Toolchain {
         doc /* The build, test, documentation, and compliance tools of the repository. */

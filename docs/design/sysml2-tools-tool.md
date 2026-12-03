@@ -181,6 +181,9 @@ the folder of every output file before writing it. `LintCommand`,
   renderers that the render command selects (see *DemaRendering*, the OTS integration design).
 - **DemaConsulting.HelpCards** (runtime OTS): loads, validates, and serves the built-in help cards for the
   `help` command (see *HelpCards*, the OTS integration design).
+- **SysML2Tools** (Shared Package): the previous release of this tool, used only in CI to lint and render the
+  architecture model; it is not referenced by the Tool system at run time (see *SysML2Tools Shared Package
+  Design*).
 
 ## Risk Control Measures
 

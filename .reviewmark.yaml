@@ -94,6 +94,7 @@ reviews:
       - "docs/design/sysml2-tools-tool.md"
       - "docs/design/sysml2-tools-tool/**/*.md"
       - "docs/design/ots.md"
+      - "docs/design/shared.md"
 
   - id: SysML2Tools-Tool-Verification
     title: Review that DemaConsulting.SysML2Tools.Tool Verification is Consistent and Complete
@@ -104,6 +105,7 @@ reviews:
       - "docs/verification/sysml2-tools-tool.md"
       - "docs/verification/sysml2-tools-tool/**/*.md"
       - "docs/verification/ots.md"
+      - "docs/verification/shared.md"
 
   - id: SysML2Tools-Tool-AllRequirements
     title: Review of SysML2 Tools requirements quality and traceability
@@ -1126,13 +1128,6 @@ reviews:
       - "docs/design/ots/tools/sonarmark.md"
       - "docs/verification/ots/tools/sonarmark.md"
 
-  - id: OTS-SysML2Tools
-    title: Review of SysML2Tools OTS verification evidence
-    paths:
-      - "docs/reqstream/shared/sysml2tools.yaml"
-      - "docs/design/shared/sysml2tools.md"
-      - "docs/verification/shared/sysml2tools.md"
-
   - id: OTS-VersionMark
     title: Review of VersionMark OTS verification evidence
     paths:
@@ -1238,3 +1233,11 @@ reviews:
       - "docs/reqstream/ots/tools/yamllint.yaml"
       - "docs/design/ots/tools/yamllint.md"
       - "docs/verification/ots/tools/yamllint.md"
+
+  # Shared Packages
+  - id: Shared-SysML2Tools
+    title: Review that SysML2Tools Provides Required Features
+    paths:
+      - "docs/reqstream/shared/sysml2tools.yaml"
+      - "docs/design/shared/sysml2tools.md"
+      - "docs/verification/shared/sysml2tools.md"

@@ -1,7 +1,7 @@
 package OtsDependencies {
     private import SoftwareItemMetadata::*;
 
-    doc /* Runtime off-the-shelf (OTS) dependencies that ship with SysML2Tools, plus the previous SysML2Tools release that lints and renders this model. The build, test, and compliance tools are in tools.sysml. */
+    doc /* Runtime off-the-shelf (OTS) dependencies that ship with SysML2Tools. The build, test, and compliance tools are in tools.sysml; the previous SysML2Tools release that lints and renders this model is a Shared Package in shared.sysml. */
 
     part def Antlr4 {
         doc /* OTS: ANTLR4 runtime (Antlr4.Runtime.Standard) used by the generated lexer, parser, and visitor. */
@@ -40,16 +40,6 @@ package OtsDependencies {
             designFiles = ("docs/design/ots/help-cards.md");
             verificationFiles = ("docs/verification/ots/help-cards.md");
             requirementFiles = ("docs/reqstream/ots/help-cards.yaml");
-        }
-    }
-
-    part def SysML2Tools {
-        doc /* OTS: SysML2Tools published tool used to lint and render the architecture model under docs/sysml2 (distinct from the in-repository build under test). */
-
-        metadata info : SoftwareInfo {
-            designFiles = ("docs/design/shared/sysml2tools.md");
-            verificationFiles = ("docs/verification/shared/sysml2tools.md");
-            requirementFiles = ("docs/reqstream/shared/sysml2tools.yaml");
         }
     }
 

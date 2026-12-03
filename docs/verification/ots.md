@@ -25,7 +25,7 @@ Internal OTS design is out of scope; only integration and usage evidence is docu
 - TestResults (*test-results.md*) — TRX and JUnit results writer
 
 The previous SysML2Tools release, which lints and renders the architecture model, is the
-repository's own package; its evidence is in *sysml2tools.md*.
+repository's own package, so it is a Shared Package (see *Shared Package Verification*).
 
 ## OTS Tools
 

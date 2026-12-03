@@ -1,13 +1,15 @@
 ---
-# SysML2Tools OTS Software Requirements
+# SysML2Tools Shared Package Software Requirements
 #
-# Requirements for the published SysML2Tools architecture modeling tool functionality
-# (lint and render of the model under docs/sysml2). The in-repository build of SysML2Tools
-# emits self-validation tests with the same names; the source filter restricts the evidence
-# to the results written by the published tool (artifacts/sysml2tools-self-validation.trx).
+# Requirements for the advertised features of the previous SysML2Tools release that lints and
+# renders the model under docs/sysml2. SysML2Tools is classified as a Shared Package because this
+# repository uses an earlier released version of itself in CI - a project cannot treat its own
+# package as OTS. The in-repository build of SysML2Tools emits self-validation tests with the same
+# names; the source filter restricts the evidence to the results written by the released tool
+# (artifacts/sysml2tools-self-validation.trx).
 
 sections:
-  - title: OTS Software Requirements
+  - title: Shared Package Requirements
     sections:
       - title: SysML2Tools Requirements
         requirements:
@@ -19,7 +21,7 @@ sections:
               release supports --strict-unresolved, which turns unresolved references into
               errors; other warnings (for example duplicate root packages) do not change the
               exit code, so lint.ps1 also fails on any remaining warning line.
-            tags: [ots]
+            tags: [shared]
             tests:
               - sysml2tools-self-validation@SysML2Tools_LintSelfTest
 
@@ -28,7 +30,7 @@ sections:
             justification: |
               The rendered diagrams are embedded in the design documentation, so a failure to
               render must fail the build rather than silently omit a diagram.
-            tags: [ots]
+            tags: [shared]
             tests:
               - sysml2tools-self-validation@SysML2Tools_RenderSvgSelfTest
               - SysML2Tools_SoftwareStructureViewSvg

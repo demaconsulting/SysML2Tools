@@ -14,7 +14,7 @@ test scenario. The document does not restate design; it explains how the design 
 ## Scope
 
 This document describes how each software item in SysML2 Tools is verified —
-local items (systems, subsystems, and units), and OTS software items. For each
+local items (systems, subsystems, and units), OTS software items, and Shared Packages. For each
 item it names the test scenarios that verify its requirements. A reviewer should
 be able to confirm coverage completeness without reading test code.
 
@@ -59,6 +59,12 @@ OTS items have parallel artifacts in:
   (OTS tools)
 - Design: `docs/design/ots/{ots-name}.md` or `docs/design/ots/tools/{tool-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md` or `docs/verification/ots/tools/{tool-name}.md`
+
+Shared Packages (earlier releases of this program's own packages consumed in CI) have parallel artifacts in:
+
+- Requirements: `docs/reqstream/shared/{package-name}.yaml`
+- Design: `docs/design/shared/{package-name}.md`
+- Verification: `docs/verification/shared/{package-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 

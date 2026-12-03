@@ -9,6 +9,7 @@ package SysML2ToolsTool {
     public import SysML2ToolsTool_UtilitiesSubsystem::*;
     private import SoftwareItemMetadata::*;
     private import OtsDependencies::*;
+    private import SharedPackages::*;
 
     doc /* DemaConsulting.SysML2Tools.Tool is the dotnet tool: a thin command-line wrapper and orchestration around the Language, Stdlib, and Core libraries. */
 
@@ -33,5 +34,7 @@ package SysML2ToolsTool {
         part demaRendering : DemaRendering;
         part helpCards : HelpCards;
         part testResults : TestResults;
+
+        part sysml2ToolsSharedPackage : SysML2ToolsSharedPackage;
     }
 }

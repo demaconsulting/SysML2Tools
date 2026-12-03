@@ -1,17 +1,22 @@
-## SysML2Tools
+## SysML2Tools Shared Package Design
 
-This document describes the integration and usage design for the `SysML2Tools` OTS software item.
+DemaConsulting.SysML2Tools.Tool is the tool developed by this project. An earlier released version of
+it lints, renders, and queries the repository's SysML2 architecture model under `docs/sysml2/` in this
+project's own CI pipeline. Because this repository uses its own published package, it is classified as
+a **Shared Package** rather than OTS. The pinned, published release is a different artifact from the
+in-repository build that this project develops and tests, so the model is always checked by a stable,
+independent copy of the tool.
 
-### Purpose
+### Advertised Features Consumed
 
-SysML2Tools (`DemaConsulting.SysML2Tools.Tool`) lints, renders, and queries the repository's SysML2
-architecture model under `docs/sysml2/`. It is the reference implementation for the SysML v2 subset
-used by the Continuous Compliance methodology, and it integrates directly with the same
-`dotnet tool restore` and CI pipeline used by the other pipeline tools. The pinned, published release
-is a different artifact from the in-repository build that this project develops and tests, so the
-model is always checked by a stable, independent copy of the tool.
+The following advertised features of the released SysML2Tools package are consumed by this project.
+Lint and render each correspond to a requirement in the SysML2Tools Shared Package Software
+Requirements:
 
-### Features Used
+| Requirement | Feature Consumed |
+| :--- | :--- |
+| `SysML2Tools-Shared-SysML2Tools-Lint` | `lint --strict-unresolved` checks the model for errors |
+| `SysML2Tools-Shared-SysML2Tools-Render` | `render --format svg` draws the declared views as SVG files |
 
 - **Lint** (`lint --strict-unresolved 'docs/sysml2/**/*.sysml'`) — reports syntax errors and, with
   `--strict-unresolved`, unresolved references as errors, and other problems (such as duplicate root
@@ -24,9 +29,10 @@ model is always checked by a stable, independent copy of the tool.
   scoped to keep readable at document width.
 - **Query** (`query list`, `query describe`, `query dependencies`) — answers structure questions
   directly from the model, so agents and reviewers can navigate the software items without reading
-  source code.
+  source code. It is a convenience for development and carries no requirement.
 - **Self-validation** (`--validate --results`) — runs a lint self-test and a render self-test
-  against built-in model fixtures and writes a TRX result.
+  against built-in model fixtures and writes a TRX result that provides the evidence for the
+  requirements above.
 
 ### Integration Pattern
 
@@ -48,5 +54,17 @@ dotnet sysml2tools render --strict-unresolved `
 immediately before Pandoc compiles the Design document. FileAssert then asserts that the rendered
 `SoftwareStructureView.svg` file exists in `docs/design/generated/` and is well-formed XML, before
 Pandoc embeds it in the compiled document. Each invocation is a stateless CLI run with no
-configuration object beyond its command-line arguments. The published SysML2Tools tool is not
-referenced by the delivered SysML2Tools packages.
+configuration object beyond its command-line arguments. The same CI job also runs
+`dotnet sysml2tools --validate --results artifacts/sysml2tools-self-validation.trx` to record the
+self-validation evidence consumed by ReqStream. The published SysML2Tools tool is not referenced by the
+delivered SysML2Tools packages.
+
+### Assumptions
+
+- The released package's self-validation test names (`SysML2Tools_LintSelfTest`,
+  `SysML2Tools_RenderSvgSelfTest`) remain stable across patch versions and are present in the TRX output
+  produced by `--validate`.
+- The `--results` flag produces a valid TRX file parseable by ReqStream.
+- The `lint`, `render`, and `query` commands and the `--strict-unresolved` option behave as documented
+  in the SysML2Tools User Guide for the pinned version.
+- The tool exits non-zero when linting or rendering finds an error, causing CI to fail immediately.
