@@ -332,7 +332,7 @@ direction arrow, and the label `name : Type` beside it.
   connector attaches to the part box itself and no glyph is drawn, because a glyph there would show a
   port the model does not declare.
 - **Shared ports.** `LayeredPlacement.PlaceWithPorts` creates one `LayoutGraphPort` per node and key, so
-  every connector that names a declared port shares it. The layout engine (0.3.0-beta.4) still emits one
+  every connector that names a declared port shares it. The layout engine emits one
   placed glyph per connector end for a shared port, each repeating the label; `PlaceWithPorts` keeps the
   label on the first placed glyph of each shared port and clears the others, so the port is named once.
   The repeated glyphs are an engine limitation.

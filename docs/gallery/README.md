@@ -566,7 +566,7 @@ them except one criterion, B5 (blocks fill at least 20 % of the canvas), which t
 Workstation, Motor Rig, OAuth Sequence, Token Exchange Sequence, Order, and Pipeline (all discussed
 below), and four General View images: Drive Unit (15.5 %), Vehicle Packages (15.2 %), Vehicle Typing
 (19.6 %), and Battery Subsystem (18.6 %). The first three grew from 14.0 %, 13.2 %, and 15.9 % on `main`
-because rendering engine 0.3.0-beta.5 sizes containers tightly; Mission Control (24.7 %, 19.8 % on
+because the rendering engine now sizes containers tightly; Mission Control (24.7 %, 19.8 % on
 `main`) and the Quadcopter Drone (21.6 %) now pass. The Battery Subsystem image is unchanged. These
 four are pre-existing deviations: none of them was changed to fit the criterion, and this branch does
 not claim they meet it.
@@ -585,7 +585,7 @@ corridor. Making such a
 flow wider to raise the fill makes it worse, because the canvas grows faster than the boxes do, and
 reaching 20 % would need a canvas about 40 % smaller. The deviation is accepted for these two tall,
 single-column flows; the State Transition images (Elevator 21.6 %, Heater 25.1 %) pass. Both moved
-slightly with the straighter edge routing of rendering engine 0.3.0-beta.4 (the Elevator boxes
+slightly with the straighter edge routing of the rendering engine (the Elevator boxes
 are narrower; the Heater canvas is 257 px wide instead of 215 px).
 
 Two Interconnection images also fall short of B5 since the port notation was added: the Workstation
@@ -594,7 +594,7 @@ image fills 17.3 % (1254 × 642 px; 19.0 % on `main`) and the Motor Rig image 18
 boxes, the width of every outside port label and end label along the connector run (the label of
 the port at each end plus the role names), so a connector between labeled ports needs a corridor
 several times the 70 px floor, and the canvas grows faster than the boxes. The `LayerSpacing` option
-(honored since rendering engine 0.3.0-beta.5, as a floor) cannot narrow a corridor that the labels need
+(honored by the rendering engine as a floor) cannot narrow a corridor that the labels need
 (upstream issue
 [demaconsulting/Rendering#60](https://github.com/demaconsulting/Rendering/issues/60) covers the floor).
 The Computer System image (22.5 %) and the Core Link image (30.1 %) pass. The deviation is accepted: the

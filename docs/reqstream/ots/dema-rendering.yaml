@@ -111,7 +111,6 @@ sections:
               only readable if the package connects the endpoint boxes themselves: connecting the
               enclosing package borders, or dropping the edge when its endpoints are in different
               containers, would hide relationships between definitions of different packages.
-              Version 0.3.0-beta.2 of the package family introduced this behavior.
             tags: [ots]
             tests:
               - GeneralViewLayoutStrategy_BuildLayout_CrossPackageEdge_SiblingPackages_DeclaredAtRootAndRoutedToNestedBoxes
@@ -129,8 +128,7 @@ sections:
               reference usage, an italic name for an abstract definition, the package name in the
               folder tab, centered italic compartment titles, and the typing, reference-subsetting,
               and redefinition end markers. The strategy states each of these on the graph and
-              relies on the package to keep it through placement and to draw it. Version
-              0.3.0-beta.3 of the package family introduced these capabilities. The placed boxes,
+              relies on the package to keep it through placement and to draw it. The placed boxes,
               compartments, and lines carrying the requested style are the evidence that the
               package preserved it; focused renderer tests on small hand-built layout trees are the
               evidence that it draws it: the SVG tests assert the dash pattern, the italic font
@@ -168,8 +166,8 @@ sections:
               between the layered and containment algorithms by connectivity. A layered algorithm
               pinned to a folder was observed to stack unconnected nodes of one layer on top of each
               other, so the automatic selection is relied upon, and a regression test guards the
-              non-overlap. Version 0.3.0-beta.3 of the package family introduced per-node algorithm
-              overrides that survive the automatic split.
+              non-overlap. The package family's per-node algorithm overrides survive the automatic
+              split.
             tags: [ots]
             tests:
               - GeneralViewLayoutStrategy_BuildLayout_TopDown_OwnerAndGeneralAboveUsageAndDefinitionBelow
@@ -185,8 +183,8 @@ sections:
               The General View cannot make the engine place a package folder's contents with
               knowledge of where the folder's outgoing relationships lead, so it relies on the
               engine to order a container's interior by its cross-hierarchy partners and to accept an
-              order only when the routed connectors cross less. Version 0.3.0-beta.5 of the package
-              family introduced that ordering; this requirement pins the behavior so that an upgrade
+              order only when the routed connectors cross less. This requirement pins that ordering
+              so that an upgrade
               that changes it fails here instead of silently reintroducing relationship crossings.
             tags: [ots]
             tests:
@@ -199,7 +197,7 @@ sections:
             justification: |
               The Action Flow View draws a fork or join as a thick bar and a terminate node as a
               crossed circle. Both are badge shapes of the package (BadgeShape.ThickHorizontalBar
-              and BadgeShape.CrossedCircle, available since version 0.3.0-beta.3); the strategy
+              and BadgeShape.CrossedCircle); the strategy
               tests confirm the shapes are produced and the renderers accept them.
             tags: [ots]
             tests:
@@ -212,7 +210,7 @@ sections:
               that requests one.
             justification: |
               The notation marks accept and send actions with a pentagon icon in the box corner.
-              The package provides it as BoxAppearance.CornerIcon (version 0.3.0-beta.3); a box
+              The package provides it as BoxAppearance.CornerIcon; a box
               laid out with the icon and rendered to SVG and PNG is the evidence.
             tags: [ots]
             tests:
@@ -225,7 +223,7 @@ sections:
               its label placer as obstacles.
             justification: |
               State transition labels must not sit on state-box corners. The package's
-              ConnectorLabelPlacer accepts the boxes as obstacles (version 0.3.0-beta.3) and the
+              ConnectorLabelPlacer accepts the boxes as obstacles and the
               renderers use it; the strategy sizes its frame with the same call, and the tests
               run the placer over the produced layout and find no label on a box.
             tags: [ots]
@@ -240,7 +238,7 @@ sections:
             justification: |
               An arrowhead on a back edge is only drawn cleanly when the edge approaches its
               target on a straight run as long as the marker. The layered algorithm reads the
-              declared LayoutGraphEdge.TargetEnd for this (version 0.3.0-beta.3); an upgrade that
+              declared LayoutGraphEdge.TargetEnd for this; an upgrade that
               ignores it fails the approach-length checks.
             tags: [ots]
             tests:
@@ -259,8 +257,7 @@ sections:
               The Interconnection View draws a SysML port as a white rounded square with an in, out,
               or inout arrow, dashed for a reference port, labeled `name : Type` outside the part.
               The strategy states this appearance on each graph port and relies on the package to keep
-              it through placement and to draw it. Version 0.3.0-beta.4 of the package family
-              introduced the capability. The placed ports carrying the requested appearance are the
+              it through placement and to draw it. The placed ports carrying the requested appearance are the
               evidence that the package preserved it; focused renderer tests on small hand-built layout
               trees are the evidence that it draws it: the SVG test asserts the direction arrow and
               the dash pattern of a reference port, and the PNG test probes pixels for the outlined
@@ -281,8 +278,7 @@ sections:
               The Interconnection View labels each end of a connector with its role name and
               multiplicity (SysML v2.0 clause 8.2.3.13). The strategy states the labels on the graph
               edge and relies on the package to keep them through placement, to reserve room for them
-              along the route, and to draw them. Version 0.3.0-beta.4 of the package family introduced
-              the capability.
+              along the route, and to draw them.
             tags: [ots]
             tests:
               - LayeredPlacement_PlaceWithPorts_EdgeNotation_ReachesPlacedPortsAndLines
@@ -298,8 +294,8 @@ sections:
               The Sequence View draws each lifeline head as the specification draws a part usage: a
               rounded box with the `«part»` keyword over the `name : Type` line, dashed for a
               reference part. The strategy states the shape, keyword, and appearance on the lifeline
-              and relies on the package to draw them and to size the header from the keyword. Version
-              0.3.0-beta.3 of the package family introduced the capability. The sequence strategy
+              and relies on the package to draw them and to size the header from the keyword. The
+              sequence strategy
               tests are the evidence that the lifeline carries the request; a focused renderer test
               on small hand-built layout trees is the evidence that the package draws it, asserting
               the rounded corners, the dash pattern, and the keyword above the name inside the header.

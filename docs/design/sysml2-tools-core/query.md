@@ -357,7 +357,7 @@ flowchart TD
   legitimately diverge once connectors receive first-class, rolled-up handling.
   This divergence is recorded rather than removed; `Uses`, `UsedBy`, and `Dependencies` keep
   their existing semantics.
-- **The connection-aware `impact` result changed relative to the `0.2.0-beta.1` tag.** Connector
+- **The connection-aware `impact` result changed relative to earlier releases.** Connector
   relationships were previously bounded to one hop per traversal path unless `WalkDepth` was
   supplied, which meant "unspecified" silently meant "one" for connectors while meaning
   "unlimited" for references. `WalkDepth` is now the single depth control and applies uniformly

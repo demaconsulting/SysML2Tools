@@ -8,17 +8,12 @@ globs: ["docs/**/*.md", "README.md", "!docs/**/generated/**"]
 
 # Core Principles
 
-Technical documentation serves as compliance evidence and must be structured
-for regulatory review:
+Technical documentation is compliance evidence structured for regulatory review:
 
-- **Regulatory Compliance**: Documentation provides audit evidence and must be
-  current, accurate, and traceable to implementation
-- **Agent-Readable Format**: Documentation may be processed by AI agents and
-  must follow consistent structure and formatting
-- **Auto-Generation Support**: Compliance reports are generated automatically
-  and manual documentation must integrate seamlessly
-- **Review Integration**: Documentation follows ReviewMark patterns for formal
-  review tracking
+- **Regulatory Compliance**: Documentation provides audit evidence and must be current, accurate, and traceable
+- **Agent-Readable Format**: Documentation may be processed by AI agents and must follow consistent structure
+- **Auto-Generation Support**: Manual documentation must integrate with the automatically generated compliance reports
+- **Review Integration**: Documentation follows ReviewMark patterns for formal review tracking
 
 # Pandoc Document Structure (MANDATORY)
 
@@ -43,9 +38,7 @@ The `generated/` folder is **never committed** to the repository - it is created
 locally and in CI by the build pipeline. Do not flag its absence as a conformance
 issue.
 
-**`title.txt`** - YAML front matter with document metadata. Use the existing
-files under `docs/` as a pattern and keep fields consistent with the rest of
-the repository.
+**`title.txt`** - YAML front matter with document metadata, consistent with the existing files under `docs/`.
 
 **`definition.yaml`** - Pandoc build configuration. List `title.txt` first in
 `input-files` followed by `introduction.md` and content sections in reading
@@ -67,7 +60,7 @@ Include regulatory or business drivers where applicable.
 ## Scope
 
 Define what is covered and what is explicitly excluded from this documentation.
-Specify version, system boundaries, and applicability constraints.
+Specify system boundaries and applicability constraints.
 
 ## References
 
@@ -102,12 +95,14 @@ available - keep internal structure flat to avoid excessive nesting.
 
 # Writing Guidelines
 
-Write technical documentation for clarity and compliance verification:
-
 - **Clear and Concise**: Use direct language and avoid unnecessary complexity.
 - **Structured Sections**: Use consistent heading hierarchy and section organization.
 - **Specific Examples**: Include concrete examples with actual values rather than placeholders.
 - **Current Information**: Keep documentation synchronized with code changes.
+- **No Version Numbers**: Never state release versions (`1.2.3`, `v2.0.1`); they go stale. Refer to where they live
+  (`.config/dotnet-tools.json`, the project file, or the SBOM). Not version numbers:
+  - Standards: `netstandard2.0`, `net10.0`, `C++20`, `C# 12`, `TLS 1.3`, `HTTP/2`
+  - The `0.0.0` placeholder
 - **Traceable Content**: Link documentation to requirements and implementation where applicable.
 
 ## References Sections
@@ -144,8 +139,8 @@ Follow `.lintmark.yaml` (LintMark) formatting standards. Run `pwsh ./fix.ps1 -Ch
 
 # Auto-Generated Content (CRITICAL)
 
-**NEVER read, lint, or modify files inside any `generated/` folder** - they are
-build outputs that are overwritten on every CI run:
+**NEVER read, lint, or modify files in any `generated/` folder** - they are build outputs, overwritten on
+every CI run:
 
 - **Location**: All generated files live in `generated/` subfolders within their
   respective `docs/` sections, or in `docs/generated/` for final release artifacts
@@ -159,7 +154,7 @@ Structure README.md for both human readers and AI agent processing:
 ## Content Requirements
 
 - **Project Overview**: Clear description of what the software does and why it exists
-- **Installation Instructions**: Step-by-step setup with specific version requirements
+- **Installation Instructions**: Step-by-step setup with prerequisites
 - **Usage Examples**: Concrete examples with expected outputs, not just syntax
 - **API Documentation**: Links to detailed API docs or inline examples for key functions
 - **Contributing Guidelines**: Link to CONTRIBUTING.md with development setup
@@ -171,7 +166,6 @@ Structure README.md for both human readers and AI agent processing:
   agents may process README content outside repository context
 - **Structured Sections**: Use consistent heading hierarchy for automated parsing
 - **Code Block Languages**: Specify language for syntax highlighting and tool processing
-- **Clear Prerequisites**: List exact version requirements and dependencies
 
 # Quality Checks
 
