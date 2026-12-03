@@ -23,6 +23,8 @@ sections:
           Classification tests are the simplest and most common filter predicate in Phase 1. They
           let a view select elements based on the presence of a metadata annotation regardless of
           whether the filter author spelled the type reference as a simple or qualified name.
+        children:
+          - SysML2Tools-OTS-ANTLR4-Parse
         tests:
           - Parse_ClassificationTest_ReturnsClassificationTestExpression
           - Parse_QualifiedClassificationTest_PreservesQualifiedName

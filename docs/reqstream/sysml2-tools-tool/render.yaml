@@ -87,6 +87,8 @@ sections:
           avoids dependence on file extension inference.
         children:
           - SysML2Tools-Tool-Render-FormatValidation
+          - SysML2Tools-OTS-DemaRendering-RenderSvg
+          - SysML2Tools-OTS-DemaRendering-RenderPng
         tests:
           - RenderSubsystem_FormatSvg_UsesSvgRenderer
           - RenderSubsystem_FormatPng_UsesPngRenderer

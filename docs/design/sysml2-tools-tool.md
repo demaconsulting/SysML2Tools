@@ -140,11 +140,12 @@ self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Li
 
 - **DemaConsulting.SysML2Tools**: provides `WorkspaceParser`, `WorkspaceParseResult`, and
   `SysmlDiagnostic` for SysML v2 parsing in the Lint subsystem.
-- **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for
-  accumulating self-validation results.
-- **DemaConsulting.TestResults.IO**: provides `TrxSerializer` and `JUnitSerializer` for writing
-  results files.
-- **DemaConsulting.HelpCards**: loads, validates, and serves the built-in help cards for the
+- **DemaConsulting.TestResults** (runtime OTS): provides `TestResults`, `TestResult`, and `TestOutcome` for
+  accumulating self-validation results, and `TrxSerializer` and `JUnitSerializer` for writing results files
+  (see *TestResults*, the OTS integration design).
+- **DemaConsulting.Rendering.Svg** and **DemaConsulting.Rendering.CanvasNet** (runtime OTS): the SVG and PNG
+  renderers that the render command selects (see *DemaRendering*, the OTS integration design).
+- **DemaConsulting.HelpCards** (runtime OTS): loads, validates, and serves the built-in help cards for the
   `help` command (see *HelpCards*, the OTS integration design).
 
 ## Risk Control Measures

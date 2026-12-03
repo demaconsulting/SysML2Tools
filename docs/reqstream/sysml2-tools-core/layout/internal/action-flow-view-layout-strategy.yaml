@@ -18,6 +18,13 @@ sections:
           An Action Flow View exists to show the actions of a behavior, where the flow starts and
           ends, and how control passes between actions. The action boxes, start and done markers,
           and flow arrows are the observable content the view must provide.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
+          - SysML2Tools-OTS-DemaRendering-Direction
+          - SysML2Tools-OTS-DemaRendering-Routing
+          - SysML2Tools-OTS-DemaRendering-NotationBadges
+          - SysML2Tools-OTS-DemaRendering-BoxCornerIcon
+          - SysML2Tools-OTS-DemaRendering-BackEdgeApproach
         tests:
           - ActionFlowView_BuildLayout_ActionsAndSuccessions_ProducesBoxesMarkersAndFlows
 

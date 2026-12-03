@@ -1,0 +1,21 @@
+---
+# ApiMark OTS requirements
+#
+# Requirements for the ApiMark API documentation generator that bundles a Markdown API reference
+# into the library packages.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: ApiMark Requirements
+        requirements:
+          - id: SysML2Tools-OTS-ApiMark
+            title: ApiMark shall generate the Markdown API reference of each library assembly and bundle it in its package.
+            justification: |
+              DemaConsulting.ApiMark.MSBuild runs during the build of the Core, Language, and Stdlib
+              libraries and packs the generated api/ folder into each NuGet package, so the public
+              types and members are discoverable by consumers, including automated agents. FileAssert
+              checks after 'dotnet pack' that each library package contains the API reference.
+            tags: [ots]
+            tests:
+              - ApiMark_NuGetPackagesContainDocs

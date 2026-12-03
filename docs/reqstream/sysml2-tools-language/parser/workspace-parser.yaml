@@ -17,6 +17,9 @@ sections:
         justification: |
           Parsing source text directly from memory without requiring a file on disk supports
           testing and future editor-integration scenarios where source is supplied by the caller.
+        children:
+          - SysML2Tools-OTS-ANTLR4-Parse
+          - SysML2Tools-OTS-ANTLR4-Errors
         tests:
           - ParseSource_MinimalPackage_NoErrors
           - ParseSource_PartDef_NoErrors

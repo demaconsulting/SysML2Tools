@@ -109,6 +109,10 @@ flowchart TD
   `FilterExpressionEvaluator` pair the layouts use to evaluate view filters.
 - **DemaConsulting.SysML2Tools.Stdlib** — provides `StdlibProvider.GetSymbolTable()` used
   by `DiagramRenderer` to seed the semantic workspace with the pre-compiled standard library.
+- **DemaConsulting.Rendering.Layout** (runtime OTS) — the layout tree and layout graph, the layered layout
+  algorithm, and notation styling used by the layout strategies. See *DemaRendering*, the OTS integration design.
+- **Microsoft.Extensions.FileSystemGlobbing** (runtime OTS) — the glob matcher used by `GlobFileCollector`.
+  See *FileSystemGlobbing*, the OTS integration design.
 
 ## Packaging
 

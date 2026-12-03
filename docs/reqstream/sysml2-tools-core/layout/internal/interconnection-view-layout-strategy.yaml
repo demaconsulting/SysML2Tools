@@ -17,6 +17,12 @@ sections:
           An Interconnection View exists to show the internal structure of a part definition — its
           nested parts inside a container. The container box and one box per nested part are the
           observable content the view must provide.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
+          - SysML2Tools-OTS-DemaRendering-Containers
+          - SysML2Tools-OTS-DemaRendering-Routing
+          - SysML2Tools-OTS-DemaRendering-PortGlyphs
+          - SysML2Tools-OTS-DemaRendering-EndLabels
         tests:
           - InterconnectionView_BuildLayout_PartsAndConnections_ProducesBoxesPortsAndLines
           - InterconnectionView_BuildLayout_RootContent_IsNestedAsRootBoxChildren

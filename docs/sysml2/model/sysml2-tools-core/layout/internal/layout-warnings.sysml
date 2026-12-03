@@ -11,5 +11,8 @@ package SysML2ToolsCore_LayoutWarnings {
             verificationFiles = ("docs/verification/sysml2-tools-core/layout/internal/layout-warnings.md");
             requirementFiles = ("docs/reqstream/sysml2-tools-core/layout/internal/layout-warnings.yaml");
         }
+
+        // Attaches the warnings to the layout tree of DemaConsulting.Rendering.
+        dependency LayoutWarnings to OtsDependencies::DemaRendering;
     }
 }

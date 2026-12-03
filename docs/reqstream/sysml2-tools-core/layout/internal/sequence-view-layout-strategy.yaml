@@ -18,6 +18,9 @@ sections:
           A sequence diagram communicates an interaction by showing who participates and in what
           order they exchange messages. Presenting one lifeline per participant and ordering the
           messages from top to bottom matches sequence-diagram reading conventions.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
+          - SysML2Tools-OTS-DemaRendering-LifelineHeader
         tests:
           - SequenceView_BuildLayout_Messages_ProducesLifelinesAndOrderedLines
 

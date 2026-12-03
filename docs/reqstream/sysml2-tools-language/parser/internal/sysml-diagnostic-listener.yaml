@@ -19,6 +19,8 @@ sections:
           callers a single, consistent list of problems regardless of which ANTLR4 stage detected
           the error. The column is one-based, like the line, so it matches the `file(line,col)`
           convention of compilers, editors, and CI annotations.
+        children:
+          - SysML2Tools-OTS-ANTLR4-Errors
         tests:
           - ParseSource_InvalidSyntax_ReportsError
           - WorkspaceLoader_LoadAsync_SyntaxError_ReportsOneBasedColumn

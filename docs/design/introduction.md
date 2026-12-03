@@ -32,34 +32,36 @@ The following topics are out of scope:
   and SysML2 model tree. The absence of requirements, design, verification, and model artifacts
   for it is intentional, not a decomposition gap.
 
-The OTS software items whose integration design is covered are ANTLR4, BuildMark,
-DemaConsulting.Rendering, FileAssert, HelpCards, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
-SysML2Tools, VersionMark, WeasyPrint, and xUnit.
+The runtime OTS software items whose integration design is covered are ANTLR4,
+DemaConsulting.Rendering, FileSystemGlobbing, HelpCards, and TestResults. The OTS tools are ApiMark,
+BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
+SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit, and YamlLint. The previous SysML2Tools release,
+which lints and renders this model, is also covered.
 
 ## Software Structure
 
-The SysML2 Tools software structure is modeled in SysML v2 under `docs/sysml2/`. The model is the
-authoritative, machine-queryable source for every software item: its purpose, its dependencies, and the
-location of its source, test, design, verification, and requirements artifacts. It has one SysML
-package per system (`SysML2ToolsLanguage`, `SysML2ToolsStdlib`, `SysML2ToolsCore`, and
-`SysML2ToolsTool`) plus the shared `OtsDependencies` package, and is organized as follows:
+The SysML2 Tools software structure is modeled in SysML v2 under `docs/sysml2/`. The model is the authoritative,
+machine-queryable source for every software item: its purpose, its dependencies, and the location of its source, test,
+design, verification, and requirements artifacts. It has one SysML package per system (`SysML2ToolsLanguage`,
+`SysML2ToolsStdlib`, `SysML2ToolsCore`, and `SysML2ToolsTool`) plus the `OtsDependencies` package of runtime OTS items
+and the `OtsTools` package of OTS tools, and is organized as follows:
 
 - `docs/sysml2/common/` — the shared `SoftwareInfo` metadata definition
 - `docs/sysml2/model/` — one file per system, subsystem, and unit, mirroring the design tree, plus
-  `ots.sysml` for the OTS items
+  `ots.sysml` for the runtime OTS items and `tools.sysml` for the OTS tools (the `Toolchain`)
 - `docs/sysml2/views/` — the named views rendered into this document
 
-The first diagram below is rendered from the model and shows the four systems and their direct
-subsystems (one level; the units are shown in the subsystem chapters), and the second shows the shared
-OTS items. Every system and subsystem chapter that follows opens with the diagram of its own system or
-subsystem, and every unit chapter with the diagram of its parent. A subsystem diagram also draws the
-suppliers of its units' dependencies as `«depend»` edges. To learn what a software item is,
-why it exists, and what it depends on, query the model (for example `sysml2tools query describe` or
-`sysml2tools query dependencies` over `'docs/sysml2/**/*.sysml'`) before reading the source code.
+The first diagram below is rendered from the model and shows the four systems and their direct subsystems (one level;
+the units are shown in the subsystem chapters), with the runtime OTS items each system ships, and the second shows the
+OTS tools of the `Toolchain`. Every system and subsystem chapter that follows opens with the diagram of its own system
+or subsystem, and every unit chapter with the diagram of its parent. A subsystem diagram also draws the suppliers of its
+units' dependencies as `«depend»` edges. To learn what a software item is, why it exists, and what it depends on, query
+the model (for example `sysml2tools query describe` or `sysml2tools query dependencies` over `'docs/sysml2/**/*.sysml'`)
+before reading the source code.
 
 ![Software Structure](SoftwareStructureView.svg)
 
-![OTS Items](OtsView.svg)
+![OTS Tools](ToolchainView.svg)
 
 The four systems are:
 
@@ -138,7 +140,7 @@ reviewers an explicit navigation aid from design to code:
     - **utilities/** — Utilities subsystem design
 - **docs/sysml2/** — SysML2 architecture model of the software structure
   - **common/** — shared `SoftwareInfo` metadata definition
-  - **model/** — one `.sysml` file per system, subsystem, and unit (plus `ots.sysml`),
+  - **model/** — one `.sysml` file per system, subsystem, and unit (plus `ots.sysml` and `tools.sysml`),
     mirroring the design tree
   - **views/** — named views rendered into the design document
 
@@ -159,7 +161,7 @@ Local software items have corresponding artifacts in parallel directory trees:
 - Requirements: `docs/reqstream/{system-name}.yaml`, `docs/reqstream/{system-name}[/{subsystem-name}...]/{item}.yaml`
 - Design: `docs/design/{system-name}.md`, `docs/design/{system-name}[/{subsystem-name}...]/{item}.md`
 - Model: `docs/sysml2/model/{system-name}.sysml`, `docs/sysml2/model/{system-name}[/{subsystem-name}...]/{item}.sysml`,
-  and `docs/sysml2/model/ots.sysml` for the OTS items
+  `docs/sysml2/model/ots.sysml` for the runtime OTS items, and `docs/sysml2/model/tools.sysml` for the OTS tools
 - Verification: `docs/verification/{system-name}.md`, `docs/verification/{system-name}[/{subsystem-name}...]/{item}.md`
 - Source: `src/{SystemName}[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/{SystemName}.Tests[/{SubsystemName}...]/{Item}Tests.cs`

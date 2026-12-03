@@ -87,18 +87,27 @@ input-files:
   - docs/design/sysml2-tools-tool/utilities/diagnostic-formatter.md
   - docs/design/ots.md
   - docs/design/ots/antlr4.md
-  - docs/design/ots/buildmark.md
-  - docs/design/ots/fileassert.md
+  - docs/design/ots/dema-rendering.md
+  - docs/design/ots/file-system-globbing.md
   - docs/design/ots/help-cards.md
-  - docs/design/ots/pandoc.md
-  - docs/design/ots/reqstream.md
-  - docs/design/ots/reviewmark.md
-  - docs/design/ots/sarifmark.md
-  - docs/design/ots/sonarmark.md
+  - docs/design/ots/test-results.md
   - docs/design/ots/sysml2tools.md
-  - docs/design/ots/versionmark.md
-  - docs/design/ots/weasyprint.md
-  - docs/design/ots/xunit.md
+  - docs/design/ots/tools/apimark.md
+  - docs/design/ots/tools/buildmark.md
+  - docs/design/ots/tools/canvasnet.md
+  - docs/design/ots/tools/fileassert.md
+  - docs/design/ots/tools/lintmark.md
+  - docs/design/ots/tools/pandoc.md
+  - docs/design/ots/tools/reqstream.md
+  - docs/design/ots/tools/reviewmark.md
+  - docs/design/ots/tools/sarifmark.md
+  - docs/design/ots/tools/sonarmark.md
+  - docs/design/ots/tools/sonarscanner.md
+  - docs/design/ots/tools/textlint.md
+  - docs/design/ots/tools/versionmark.md
+  - docs/design/ots/tools/weasyprint.md
+  - docs/design/ots/tools/xunit.md
+  - docs/design/ots/tools/yamllint.md
 template: template.html
 table-of-contents: true
 number-sections: true

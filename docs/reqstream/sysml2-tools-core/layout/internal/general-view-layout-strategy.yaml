@@ -17,6 +17,12 @@ sections:
           A General View shows the user's declared definitions of every kind (part, port,
           interface, action, and so on). Rendering each as a keyword-labeled box is the
           observable content the view exists to provide.
+        children:
+          - SysML2Tools-OTS-DemaRendering-LayoutGraph
+          - SysML2Tools-OTS-DemaRendering-CrossHierarchyEdges
+          - SysML2Tools-OTS-DemaRendering-NotationStyling
+          - SysML2Tools-OTS-DemaRendering-NestedDirectionAndAutoLayout
+          - SysML2Tools-OTS-DemaRendering-ContainerOrderFollowsCrossHierarchyEdges
         tests:
           - GeneralViewLayoutStrategy_BuildLayout_OneUserPartDef_ProducesLayoutBox
           - GeneralViewLayoutStrategy_BuildLayout_MixedDefinitionKinds_RendersAllWithKeywords

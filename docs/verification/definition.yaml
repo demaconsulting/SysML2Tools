@@ -84,19 +84,27 @@ input-files:
   - docs/verification/sysml2-tools-tool/utilities/diagnostic-formatter.md
   - docs/verification/ots.md
   - docs/verification/ots/antlr4.md
-  - docs/verification/ots/buildmark.md
   - docs/verification/ots/dema-rendering.md
-  - docs/verification/ots/fileassert.md
+  - docs/verification/ots/file-system-globbing.md
   - docs/verification/ots/help-cards.md
-  - docs/verification/ots/pandoc.md
-  - docs/verification/ots/reqstream.md
-  - docs/verification/ots/reviewmark.md
-  - docs/verification/ots/sarifmark.md
-  - docs/verification/ots/sonarmark.md
+  - docs/verification/ots/test-results.md
   - docs/verification/ots/sysml2tools.md
-  - docs/verification/ots/versionmark.md
-  - docs/verification/ots/weasyprint.md
-  - docs/verification/ots/xunit.md
+  - docs/verification/ots/tools/apimark.md
+  - docs/verification/ots/tools/buildmark.md
+  - docs/verification/ots/tools/canvasnet.md
+  - docs/verification/ots/tools/fileassert.md
+  - docs/verification/ots/tools/lintmark.md
+  - docs/verification/ots/tools/pandoc.md
+  - docs/verification/ots/tools/reqstream.md
+  - docs/verification/ots/tools/reviewmark.md
+  - docs/verification/ots/tools/sarifmark.md
+  - docs/verification/ots/tools/sonarmark.md
+  - docs/verification/ots/tools/sonarscanner.md
+  - docs/verification/ots/tools/textlint.md
+  - docs/verification/ots/tools/versionmark.md
+  - docs/verification/ots/tools/weasyprint.md
+  - docs/verification/ots/tools/xunit.md
+  - docs/verification/ots/tools/yamllint.md
 template: template.html
 table-of-contents: true
 number-sections: true

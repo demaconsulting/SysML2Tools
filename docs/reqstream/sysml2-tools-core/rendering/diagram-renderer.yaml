@@ -19,6 +19,9 @@ sections:
           DiagramRenderer is the single orchestration point that wires layout and rendering together.
           Producing one output per view, with the view's elements present in the output, proves the
           whole pipeline runs end to end.
+        children:
+          - SysML2Tools-OTS-DemaRendering-RenderSvg
+          - SysML2Tools-OTS-DemaRendering-RenderPng
         tests:
           - DiagramRenderer_RenderWorkspace_SoftwareStructureModel_ReturnsSvgOutput
           - DiagramRenderer_RenderWorkspace_GeneralViewModel_SvgContainsElementNames
