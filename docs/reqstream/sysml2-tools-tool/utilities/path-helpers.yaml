@@ -8,7 +8,7 @@
 sections:
   - title: PathHelpers Unit Requirements
     requirements:
-      - id: Template-PathHelpers-SafeCombine
+      - id: SysML2Tools-PathHelpers-SafeCombine
         title: The PathHelpers class shall combine paths safely, preventing path traversal.
         justification: |
           Prevents path-traversal vulnerabilities when constructing file paths from
@@ -26,7 +26,7 @@ sections:
           - PathHelpers_SafePathCombine_NullBasePath_ThrowsArgumentNullException
           - PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException
 
-      - id: Template-PathHelpers-OutputFolder
+      - id: SysML2Tools-PathHelpers-OutputFolder
         title: >-
           The PathHelpers class shall create the missing folders of an output file path, and
           report a failure when a folder cannot be created.

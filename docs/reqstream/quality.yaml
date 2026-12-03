@@ -16,8 +16,8 @@ sections:
           to the quality root so they participate in orphan detection without being
           falsely reported as disconnected from SysML2Tools functionality.
         children:
-          - Template-OTS-xUnit-Execute
-          - Template-OTS-xUnit-Report
+          - SysML2Tools-OTS-xUnit-Execute
+          - SysML2Tools-OTS-xUnit-Report
 
       - id: SysML2Tools-Quality-BuildIntegrity
         title: >-
@@ -31,8 +31,8 @@ sections:
           orphan detection without being falsely reported as disconnected from
           SysML2Tools functionality.
         children:
-          - Template-OTS-BuildMark
-          - Template-OTS-VersionMark
+          - SysML2Tools-OTS-BuildMark
+          - SysML2Tools-OTS-VersionMark
 
       - id: SysML2Tools-Quality-StaticAnalysis
         title: The repository shall run static analysis on every build and report its quality gates.
@@ -45,9 +45,9 @@ sections:
           detection without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
-          - Template-OTS-SarifMark
-          - Template-OTS-SarifMark-Enforcement
-          - Template-OTS-SonarMark
+          - SysML2Tools-OTS-SarifMark
+          - SysML2Tools-OTS-SarifMark-Enforcement
+          - SysML2Tools-OTS-SonarMark
           - SysML2Tools-OTS-SonarScanner-Analysis
 
       - id: SysML2Tools-Quality-PeerReview
@@ -60,10 +60,10 @@ sections:
           without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
-          - Template-OTS-ReviewMark
-          - Template-OTS-ReviewMark-Lint
-          - Template-OTS-ReviewMark-Elaborate
-          - Template-OTS-ReviewMark-Enforce
+          - SysML2Tools-OTS-ReviewMark
+          - SysML2Tools-OTS-ReviewMark-Lint
+          - SysML2Tools-OTS-ReviewMark-Elaborate
+          - SysML2Tools-OTS-ReviewMark-Enforce
 
       - id: SysML2Tools-Quality-DocumentationGeneration
         title: The repository shall generate its HTML and PDF documentation, their diagrams, and the API reference of its libraries.
@@ -76,8 +76,8 @@ sections:
           without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
-          - Template-OTS-Pandoc
-          - Template-OTS-WeasyPrint
+          - SysML2Tools-OTS-Pandoc
+          - SysML2Tools-OTS-WeasyPrint
           - SysML2Tools-OTS-CanvasNet-PandocFilter
           - SysML2Tools-OTS-ApiMark
 
@@ -93,8 +93,8 @@ sections:
           root so they participate in orphan detection without being falsely
           reported as disconnected from SysML2Tools functionality.
         children:
-          - Template-OTS-ReqStream
-          - Template-OTS-FileAssert
+          - SysML2Tools-OTS-ReqStream
+          - SysML2Tools-OTS-FileAssert
 
       - id: SysML2Tools-Quality-SoftwareStructureModeling
         title: >-

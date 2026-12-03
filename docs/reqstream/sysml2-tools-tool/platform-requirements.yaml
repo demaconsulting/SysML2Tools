@@ -17,7 +17,7 @@
 sections:
   - title: Platform Support
     requirements:
-      - id: Template-Platform-Windows
+      - id: SysML2Tools-Platform-Windows
         title: The tool shall execute successfully on Windows platforms.
         tags: [system]
         justification: |
@@ -27,7 +27,7 @@ sections:
           - "windows@TemplateTool_VersionDisplay"
           - "windows@TemplateTool_HelpDisplay"
 
-      - id: Template-Platform-Linux
+      - id: SysML2Tools-Platform-Linux
         title: The tool shall execute successfully on Linux platforms.
         tags: [system]
         justification: |
@@ -37,7 +37,7 @@ sections:
           - "ubuntu@TemplateTool_VersionDisplay"
           - "ubuntu@TemplateTool_HelpDisplay"
 
-      - id: Template-Platform-MacOS
+      - id: SysML2Tools-Platform-MacOS
         title: The tool shall execute successfully on macOS platforms.
         tags: [system]
         justification: |
@@ -47,7 +47,7 @@ sections:
           - "macos@TemplateTool_VersionDisplay"
           - "macos@TemplateTool_HelpDisplay"
 
-      - id: Template-Platform-Net10
+      - id: SysML2Tools-Platform-Net10
         title: The tool shall support .NET 10 runtime.
         tags: [system]
         justification: |

@@ -32,7 +32,7 @@ not produce the required output.
 
 **Expected**: Exits 0 and successfully reads the SARIF content.
 
-**Requirement coverage**: `Template-OTS-SarifMark`.
+**Requirement coverage**: `SysML2Tools-OTS-SarifMark`.
 
 #### SarifMark_MarkdownReportGeneration
 
@@ -41,7 +41,7 @@ artifacts.
 
 **Expected**: Exits 0 and produces a non-empty markdown report.
 
-**Requirement coverage**: `Template-OTS-SarifMark`.
+**Requirement coverage**: `SysML2Tools-OTS-SarifMark`.
 
 #### SarifMark_Enforcement
 
@@ -50,4 +50,4 @@ enforcement mode.
 
 **Expected**: Returns a non-zero exit code when issues are found.
 
-**Requirement coverage**: `Template-OTS-SarifMark-Enforcement`.
+**Requirement coverage**: `SysML2Tools-OTS-SarifMark-Enforcement`.

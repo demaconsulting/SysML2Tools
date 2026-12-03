@@ -8,13 +8,13 @@
 sections:
   - title: Validation Unit Requirements
     requirements:
-      - id: Template-Validation-Run
+      - id: SysML2Tools-Validation-Run
         title: The Validation class shall run self-validation tests and print a summary.
         justification: |
           Provides a built-in mechanism to verify the tool is functioning correctly
           in the deployment environment. A summary is printed for human review.
         children:
-          - Template-Utilities-SafePaths
+          - SysML2Tools-Utilities-SafePaths
           - SysML2Tools-Tool-Validation-LintSelfTest
           - SysML2Tools-Tool-Validation-RenderSvgSelfTest
           - SysML2Tools-Tool-Validation-RenderPngSelfTest
@@ -26,7 +26,7 @@ sections:
           - Validation_Run_InformationTable_AllRowsHaveSameWidth
           - Validation_Run_WithSilentContext_ExitCodeIsZero
 
-      - id: Template-Validation-TrxResults
+      - id: SysML2Tools-Validation-TrxResults
         title: >-
           The Validation class shall write test results to a `.trx` file in TRX
           format when the results file path ends with `.trx`.
@@ -38,7 +38,7 @@ sections:
         tests:
           - Validation_Run_WithTrxResultsFile_WritesTrxFile
 
-      - id: Template-Validation-XmlResults
+      - id: SysML2Tools-Validation-XmlResults
         title: >-
           The Validation class shall write test results to a `.xml` file in
           JUnit XML format when the results file path ends with `.xml`.
@@ -50,7 +50,7 @@ sections:
         tests:
           - Validation_Run_WithXmlResultsFile_WritesXmlFile
 
-      - id: Template-Validation-InvalidExtension
+      - id: SysML2Tools-Validation-InvalidExtension
         title: >-
           The Validation class shall report an error and set exit code 1 when the
           results file path has an unsupported extension.
@@ -61,7 +61,7 @@ sections:
         tests:
           - Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile
 
-      - id: Template-Validation-ResultsFolder
+      - id: SysML2Tools-Validation-ResultsFolder
         title: >-
           The Validation class shall create the missing folder of the results file before writing
           it, and report an error and set exit code 1 when the folder cannot be created.

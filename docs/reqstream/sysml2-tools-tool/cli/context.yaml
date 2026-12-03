@@ -8,7 +8,7 @@
 sections:
   - title: Context Unit Requirements
     requirements:
-      - id: Template-Context-ArgumentParsing
+      - id: SysML2Tools-Context-ArgumentParsing
         title: The Context class shall parse command-line arguments into structured properties.
         justification: |
           Provides a standardized approach to command-line argument parsing and output
@@ -29,7 +29,7 @@ sections:
           - Context_Create_DepthFlag_SetsHeadingDepth
           - Context_Create_NoDepthFlag_ReturnsDefaultHeadingDepth
 
-      - id: Template-Context-InvalidArgs
+      - id: SysML2Tools-Context-InvalidArgs
         title: The Context class shall reject unknown or malformed command-line arguments with a descriptive error.
         justification: |
           Providing clear feedback for invalid arguments helps users quickly correct
@@ -45,7 +45,7 @@ sections:
           - Context_Create_DepthFlag_NonIntegerValue_ThrowsArgumentException
           - Context_Create_DepthFlag_ZeroValue_ThrowsArgumentException
 
-      - id: Template-Context-OptionAsValue
+      - id: SysML2Tools-Context-OptionAsValue
         title: >-
           The Context class shall report an option that takes a value as missing its value when the
           next argument is another option name of the tool, and accept any other value, including one
@@ -79,7 +79,7 @@ sections:
         tests:
           - Context_Create_ViewFlag_SetsViewName
 
-      - id: Template-Context-ConsoleOutput
+      - id: SysML2Tools-Context-ConsoleOutput
         title: The Context class shall write output to the console unless the silent flag is set.
         justification: |
           Provides visible output to users running the tool interactively, while allowing
@@ -88,7 +88,7 @@ sections:
           - Context_WriteLine_NotSilent_WritesToConsole
           - Context_WriteError_NotSilent_WritesToConsole
 
-      - id: Template-Context-LogOutput
+      - id: SysML2Tools-Context-LogOutput
         title: The Context class shall additionally write output to a log file when the log flag is set.
         justification: |
           Provides persistent logging for debugging and audit trails, enabling post-run
@@ -97,7 +97,7 @@ sections:
           - Context_Create_LogFlag_OpensLogFile
           - Context_WriteError_WritesToLogFile
 
-      - id: Template-Context-Silent
+      - id: SysML2Tools-Context-Silent
         title: The Context class shall suppress console output when the silent flag is set.
         justification: |
           Enables automated scripts and CI/CD pipelines to run the tool without
@@ -107,7 +107,7 @@ sections:
           - Context_WriteLine_Silent_DoesNotWriteToConsole
           - Context_WriteError_Silent_DoesNotWriteToConsole
 
-      - id: Template-Context-ErrorOutput
+      - id: SysML2Tools-Context-ErrorOutput
         title: The Context class shall write error messages to stderr.
         justification: |
           Error messages must be written to stderr so they remain visible to the user
@@ -115,7 +115,7 @@ sections:
         tests:
           - Context_WriteError_NotSilent_WritesToConsole
 
-      - id: Template-Context-ExitCode
+      - id: SysML2Tools-Context-ExitCode
         title: The Context class shall track errors and expose a non-zero exit code when errors have occurred.
         justification: |
           Callers (scripts, CI/CD pipelines) must be able to detect failure conditions
@@ -123,7 +123,7 @@ sections:
         tests:
           - Context_WriteError_SetsErrorExitCode
 
-      - id: Template-Context-LogFailure
+      - id: SysML2Tools-Context-LogFailure
         title: The Context class shall report an error when the specified log file cannot be opened.
         justification: |
           Failure to open a log file must be surfaced immediately so that users know their
@@ -133,7 +133,7 @@ sections:
           - Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException
           - Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException
 
-      - id: Template-Context-LogFolder
+      - id: SysML2Tools-Context-LogFolder
         title: The Context class shall create the missing folder of the log file before opening it.
         justification: |
           Pipelines commonly direct the log into a folder that a later step collects, such as
@@ -142,7 +142,7 @@ sections:
         tests:
           - Context_Create_LogFlag_MissingFolder_CreatesLogFile
 
-      - id: Template-Context-RenderArgs
+      - id: SysML2Tools-Context-RenderArgs
         title: >-
           The Context class shall parse the render command's --format and --output arguments
           into the Render.Format and Render.OutputDirectory properties.

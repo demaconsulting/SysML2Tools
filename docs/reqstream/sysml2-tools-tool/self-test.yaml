@@ -10,7 +10,7 @@
 sections:
   - title: SelfTest Subsystem Requirements
     requirements:
-      - id: Template-SelfTest-Qualification
+      - id: SysML2Tools-SelfTest-Qualification
         title: The tool shall provide a self-validation mechanism to qualify the tool in its deployment environment.
         justification: |
           In regulated environments, tool qualification evidence is required to demonstrate
@@ -20,11 +20,11 @@ sections:
           summary, enabling quality assurance teams to obtain tool qualification evidence
           without requiring a separate test harness.
         children:
-          - Template-Validation-Run
+          - SysML2Tools-Validation-Run
         tests:
           - SelfTestSubsystem_ValidationWorkflow_NoResultFiles_CompletesSuccessfully
 
-      - id: Template-SelfTest-ResultsOutput
+      - id: SysML2Tools-SelfTest-ResultsOutput
         title: The tool shall write self-validation results to a standard test result file when --results is provided.
         justification: |
           CI/CD pipelines and requirements traceability tools (such as ReqStream) consume
@@ -33,15 +33,15 @@ sections:
           directly into pipeline tooling and traceability reports without additional
           conversion steps, satisfying audit trail requirements.
         children:
-          - Template-Validation-TrxResults
-          - Template-Validation-XmlResults
-          - Template-Validation-ResultsFolder
+          - SysML2Tools-Validation-TrxResults
+          - SysML2Tools-Validation-XmlResults
+          - SysML2Tools-Validation-ResultsFolder
         tests:
           - SelfTestSubsystem_ValidationWorkflow_WithTrxFile_GeneratesResults
           - SelfTestSubsystem_ValidationWorkflow_WithJUnitFile_GeneratesResults
           - SelfTestSubsystem_ValidationWorkflow_WithBothResultFiles_GeneratesBothResults
 
-      - id: Template-SelfTest-InvalidExtension
+      - id: SysML2Tools-SelfTest-InvalidExtension
         title: >-
           The tool shall report an error and set a non-zero exit code when an
           unsupported results file extension is provided.
@@ -50,6 +50,6 @@ sections:
           file cannot be written due to an unrecognized extension. This enables CI/CD
           pipelines to detect misconfigured output paths automatically.
         children:
-          - Template-Validation-InvalidExtension
+          - SysML2Tools-Validation-InvalidExtension
         tests:
           - SelfTestSubsystem_ValidationWorkflow_WithUnsupportedExtension_EmitsErrorAndNoFile
