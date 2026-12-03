@@ -24,49 +24,49 @@
       "rollForward": false
     },
     "demaconsulting.sarifmark": {
-      "version": "1.4.0",
+      "version": "2.0.0-beta.2",
       "commands": [
         "sarifmark"
       ],
       "rollForward": false
     },
     "demaconsulting.sonarmark": {
-      "version": "1.5.0",
+      "version": "2.0.0-beta.2",
       "commands": [
         "sonarmark"
       ],
       "rollForward": false
     },
     "demaconsulting.reqstream": {
-      "version": "1.12.0",
+      "version": "2.0.0-beta.2",
       "commands": [
         "reqstream"
       ],
       "rollForward": false
     },
     "demaconsulting.buildmark": {
-      "version": "1.3.0",
+      "version": "2.0.0-beta.2",
       "commands": [
         "buildmark"
       ],
       "rollForward": false
     },
     "demaconsulting.versionmark": {
-      "version": "1.4.3",
+      "version": "2.0.0-beta.2",
       "commands": [
         "versionmark"
       ],
       "rollForward": false
     },
     "demaconsulting.reviewmark": {
-      "version": "1.4.0",
+      "version": "2.0.0-beta.2",
       "commands": [
         "reviewmark"
       ],
       "rollForward": false
     },
     "demaconsulting.fileassert": {
-      "version": "0.5.1",
+      "version": "0.6.0-beta.2",
       "commands": [
         "fileassert"
       ],
