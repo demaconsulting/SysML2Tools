@@ -44,6 +44,10 @@ flowchart TD
     Program --> Validation
     Validation --> Program
     Validation --> PathHelpers
+    Context --> PathHelpers
+    RenderCommand --> PathHelpers
+    QueryCommand --> PathHelpers
+    ExportCommand --> PathHelpers
     LintCommand --> DiagnosticFormatter
     RenderCommand --> DiagnosticFormatter
     QueryCommand --> DiagnosticFormatter
@@ -57,7 +61,9 @@ HelpCards OTS library); otherwise it creates a `Context` from the `Cli` subsyste
 dispatches to `ExportCommand` when the `export` subcommand is passed, dispatches to
 `Validation` when `--validate` is passed, and returns the exit code from
 `Context`. `Validation` calls `Program.Run` recursively to exercise the tool during
-self-testing, and uses `PathHelpers` to construct safe temporary file paths. `LintCommand`,
+self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Context`,
+`Validation`, `RenderCommand`, `QueryCommand`, and `ExportCommand` use `PathHelpers` to create
+the folder of every output file before writing it. `LintCommand`,
 `RenderCommand`, and `QueryCommand` format every diagnostic they print with
 `DiagnosticFormatter`, so all three report diagnostics identically.
 
@@ -80,7 +86,19 @@ self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Li
   `export [options] <patterns...>` (`--format json|jsonl`, `--output <file>`, `--include-stdlib`, `--strict-unresolved`
   options) which dumps the resolved semantic model (declarations, edges, diagnostics) as JSON or JSON Lines. Returns
   exit code 0 for success and 1 for failures.
-- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr.
+- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr. An option
+  that takes a value treats another option name of the tool in place of the value as a missing
+  value (`--log --silent` is an error, not a log file named `--silent`); any other value,
+  including one that starts with `-`, is accepted.
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that
+  is reported through `Context.WriteError`: `--silent` hides it from the console, `--log`
+  records it, and the exit code is 1 either way. The one exception is an argument value that a
+  command checks only when it runs (such as an unsupported `--format` value or a missing
+  `--element`): it is still an argument error, raised as an `ArgumentException` that escapes to
+  `Program.Main`, so it is printed to stderr as `Error: {message}` and never logged, like the
+  argument errors found while parsing.
   `--strict-unresolved` is accepted by `lint`, `render`, `query`, and `export`: unresolved
   references (a Warning diagnostic by default) become errors. Because load errors are written
   through `Context.WriteError`, `lint`, `render`, and `query` exit 1 for a model with unresolved
@@ -114,8 +132,9 @@ self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Li
 
 - *Type*: Standard I/O.
 - *Role*: Provider.
-- *Contract*: Writes error messages in red when a failure occurs. Suppressed when `--silent`
-  is active but the exit code is still set to 1.
+- *Contract*: Writes error messages in red when a failure occurs. Errors reported through the
+  context are suppressed when `--silent` is active, but the exit code is still set to 1;
+  argument errors are always written (see *Error reporting* under Command-Line Interface).
 - *Constraints*: Color output requires a terminal that supports `ConsoleColor`.
 
 **Log File**: Optional persistent output file.
@@ -123,9 +142,10 @@ self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Li
 - *Type*: File.
 - *Role*: Provider.
 - *Contract*: When `--log <file>` is supplied, all `Context.WriteLine` and `Context.WriteError`
-  output is written to the file regardless of `--silent`. The file is truncated at open.
-- *Constraints*: The path must be writable; failure to open the file raises an
-  `InvalidOperationException` and causes exit code 1.
+  output is written to the file regardless of `--silent`. The file is truncated at open, and its
+  folder is created when it does not exist.
+- *Constraints*: The path must be writable; failure to create the folder or open the file raises
+  an `InvalidOperationException` and causes exit code 1.
 
 **Results File**: Optional self-validation results file.
 
@@ -133,8 +153,22 @@ self-testing, and uses `PathHelpers` to construct safe temporary file paths. `Li
 - *Role*: Provider.
 - *Contract*: When `--results <file>` is supplied alongside `--validate`, self-validation results
   are serialized to the file. Extension `.trx` selects MSTest TRX format; `.xml` selects JUnit
-  XML format.
+  XML format. The folder of the file is created when it does not exist.
 - *Constraints*: Any other extension causes an error message and exit code 1; no file is written.
+  A folder that cannot be created, or a file that cannot be written, is reported through
+  `Context.WriteError` and causes exit code 1.
+
+**Command Output Files**: The diagram files of `render` and the `--output` files of `query` and
+`export`.
+
+- *Type*: File.
+- *Role*: Provider.
+- *Contract*: `render --output <folder>` writes one diagram file per view into the folder (the
+  current folder by default); `query --output <file>` and `export --output <file>` write the
+  result to the file instead of stdout. The output folder is created when it does not exist.
+- *Constraints*: A folder that cannot be created, or a file that cannot be written, is reported
+  through `Context.WriteError` as `{command}: failed to write output file '{path}': {detail}`
+  and causes exit code 1.
 
 ## Dependencies
 
@@ -161,8 +195,8 @@ N/A - not a safety-classified software item.
    `Program.Main` returns its exit code. Any other first argument returns at once without
    building the catalog.
 3. `Program.Main` calls `Context.Create(args)`, which parses the arguments and opens the log
-   file if `--log` was specified. An `ArgumentException` or `InvalidOperationException` at
-   this point is caught, written to stderr, and causes exit code 1.
+   file if `--log` was specified, creating its folder when needed. An `ArgumentException` or
+   `InvalidOperationException` at this point is caught, written to stderr, and causes exit code 1.
 4. `Program.Run(context)` inspects the parsed flags and dispatches to one handler:
    - `--version` flag → `context.WriteLine(Version)`, then return.
    - Otherwise, `PrintBanner` is called first; then:
@@ -171,7 +205,11 @@ N/A - not a safety-classified software item.
      - `lint` subcommand → `LintCommand.Run(context)`.
      - `--validate` flag → `Validation.Run(context)`.
      - No flags → `RunToolLogic(context)`.
-5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise).
+5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise). An
+   expected failure that escapes to `Program.Main` (an argument, operation, file-system, or
+   bad-data exception; see `Program.IsExpectedError`) is written to stderr as `Error: {message}`
+   and causes exit code 1; any other exception is written as `Unexpected error: {message}` and
+   re-thrown.
 
 ## Design Constraints
 
@@ -183,6 +221,9 @@ N/A - not a safety-classified software item.
   close any open log file handle.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
+- Output folders: every output file path (log, results, and the `render`, `query`, and `export`
+  outputs) is passed to `PathHelpers.CreateParentDirectory` before the file is written, so a
+  missing folder is created the same way for every output.
 - Localization: `Program`, `Lint`, `Render`, `Query`, and `Export`'s banner/help text
   (everything printed by
   `PrintBanner`/`PrintTopLevelHelp`/`PrintHelp`/`PrintGeneralHelp`/`PrintVerbHelp`) is

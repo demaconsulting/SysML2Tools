@@ -42,7 +42,9 @@ internal static class LintArgumentParser
     ///     the <c>lint</c> command token.
     /// </param>
     /// <returns>The parsed <see cref="LintOptions"/>.</returns>
-    /// <exception cref="ArgumentException">Thrown when an unrecognized flag is supplied.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when an unrecognized flag is supplied. The exception has no parameter name.
+    /// </exception>
     public static LintOptions Parse(IReadOnlyList<string> commandArgs)
     {
         var files = new List<string>();
@@ -58,7 +60,7 @@ internal static class LintArgumentParser
 
             if (arg.StartsWith("-", StringComparison.Ordinal))
             {
-                throw new ArgumentException($"Unsupported argument '{arg}' for the 'lint' command.", nameof(commandArgs));
+                throw new ArgumentException($"Unsupported argument '{arg}' for the 'lint' command.");
             }
 
             files.Add(arg);

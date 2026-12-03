@@ -278,3 +278,15 @@ sections:
           while documenting the different meaning from render.
         tests:
           - QuerySubsystem_OutputFlag_WritesToFileInsteadOfStdout
+
+      - id: SysML2Tools-Tool-Query-OutputFolder
+        title: >-
+          The query command shall create the folder of its --output file when it does not exist,
+          and report a folder or file that cannot be written as an error with exit code 1.
+        justification: |
+          Reports are commonly written into a folder that a later step collects. A folder that
+          cannot be created must be a clear error rather than an unexpected crash, so the user
+          can correct the path.
+        tests:
+          - QuerySubsystem_OutputInMissingFolder_CreatesFolderAndWritesFile
+          - QuerySubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne

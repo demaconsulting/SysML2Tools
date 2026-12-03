@@ -24,6 +24,8 @@ N/A - standard test environment.
 - Paths produced by `SafePathCombine` can be passed directly to `Directory.CreateDirectory`.
 - Diagnostics of every severity, located or not, are each formatted as one line in the
   `path(line,col): severity: message` shape (location omitted when there is no file path).
+- An output file path below a folder that does not exist can be written after
+  `PathHelpers.CreateParentDirectory` prepares it.
 
 ### Test Scenarios
 
@@ -57,3 +59,9 @@ single line. This scenario is tested by
 passed to `Directory.CreateDirectory`; the directory is created at the expected location within
 the base directory. This scenario is tested by
 `UtilitiesSubsystem_DirectoryCreationWorkflow_ValidPaths_CreatesDirectories`.
+
+**UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile**:
+`PathHelpers.SafePathCombine` computes an output file path below a folder that does not exist,
+`PathHelpers.CreateParentDirectory` prepares it, and the file is written and read back,
+confirming the two helpers together let an output file be written into a new folder. This
+scenario is tested by `UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile`.

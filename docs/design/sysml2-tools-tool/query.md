@@ -35,6 +35,7 @@ flowchart TD
     QueryCommand --> QueryEngine
     QueryCommand --> QueryResultRenderer
     QueryCommand --> QueryResultExporter
+    QueryCommand --> PathHelpers
     QueryCommand --> QueryStrings
 ```
 
@@ -145,11 +146,12 @@ flowchart TD
   output *directory* for per-view files — the flag name is reused deliberately (avoiding a
   differently-named flag for "where does output go") but the meaning is documented explicitly
   in both the resource text and help output to prevent confusion between the two commands.
-- When `Context.QueryOutput` is non-null, `QueryCommand.RunAsync` creates the parent directory,
-  then calls `QueryResultExporter.WriteMarkdownAsync` or `WriteJsonAsync` instead of writing to
-  stdout.
-- Write failures are caught at the CLI boundary. `IOException`, `UnauthorizedAccessException`,
-  and `NotSupportedException` are translated to
+- When `Context.QueryOutput` is non-null, `QueryCommand.RunAsync` creates the folder of the file
+  with `PathHelpers.CreateParentDirectory` when it does not exist, then calls
+  `QueryResultExporter.WriteMarkdownAsync` or `WriteJsonAsync` instead of writing to stdout.
+- Write failures are caught at the CLI boundary. `IOException` (including a folder that cannot
+  be created because a file has its name), `UnauthorizedAccessException`,
+  `NotSupportedException`, and `ArgumentException` (a malformed path) are translated to
   `query <verb>: failed to write output file '<path>': <message>`.
 - On success, the command reports `query <verb>: wrote output to '<path>'.`.
 
@@ -169,7 +171,7 @@ flowchart TD
 | Requirement ID | Satisfied by |
 | --- | --- |
 | SysML2Tools-Tool-Query-VerbGrammar | `QueryCliArgumentParser.Parse`; Core `QueryArgumentParser.Parse` |
-| SysML2Tools-Tool-Query-UnknownVerb | Core `QueryVerbParsing.Parse`, surfaced by `QueryCliArgumentParser.Parse` |
+| SysML2Tools-Tool-Query-UnknownVerb | Core `QueryArgumentParser.Parse` verb check |
 | SysML2Tools-Tool-Query-ElementRequired | Element-required check at the start of `QueryCommand.RunAsync` |
 | SysML2Tools-Tool-Query-Format | `QueryCommand.RunAsync` format validation |
 | SysML2Tools-Tool-Query-NoFilesMatched | Zero-resolved-files guard in `QueryCommand.RunAsync` |

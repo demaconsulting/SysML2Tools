@@ -2,10 +2,12 @@
 
 #### Verification Approach
 
-`Context` is verified with unit tests defined in `ContextTests.cs`. Because `Context` depends
-only on .NET BCL types (`Console`, `StreamWriter`), no mocking or test doubles are required.
+`Context` is verified with unit tests defined in `ContextTests.cs`. `Context` depends on .NET
+BCL types (`Console`, `StreamWriter`) and on `PathHelpers` to create the folder of the log file,
+so no mocking or test doubles are required.
 Tests call `Context.Create` with controlled argument arrays, inspect the resulting properties
-and exit codes, and verify output written to captured streams.
+and exit codes, and verify output written to captured streams. Tests that need a folder that
+cannot be created use a path below an existing temporary file.
 
 #### Test Environment
 
@@ -15,7 +17,12 @@ N/A - standard test environment.
 
 - All unit tests pass with zero failures.
 - All flag properties are correctly set for each recognized argument.
-- `ArgumentException` is thrown for all unknown or malformed arguments.
+- `ArgumentException` is thrown for all unknown or malformed arguments, with no parameter-name
+  suffix in its message.
+- Another option name of the tool given in place of an option's value is reported as a missing
+  value; any other value, including one that starts with `-`, is accepted.
+- The folder of the log file is created when missing; a folder that cannot be created raises
+  `InvalidOperationException`.
 - `ExitCode` is 1 after `WriteError` is called and 0 otherwise.
 - The boolean `--strict-unresolved` option is parsed for `lint`, `render`, `export`, and
   `query` (defaulting to false); any other spelling of an unresolved-reference option is
@@ -67,6 +74,38 @@ created and contains the test message. This scenario is tested by
 **Context_Create_UnknownArgument_ThrowsArgumentException**: `Context.Create` is called with
 `["--unknown"]`; an `ArgumentException` containing "Unsupported argument" is thrown. This
 scenario is tested by `Context_Create_UnknownArgument_ThrowsArgumentException`.
+
+**Context_Create_UnknownArgument_MessageHasNoParameterName**: `Context.Create` is called with
+`["--unknown"]`; the exception message is exactly `Unsupported argument '--unknown'`, with no
+`(Parameter 'args')` suffix. This scenario is tested by
+`Context_Create_UnknownArgument_MessageHasNoParameterName`.
+
+**Context_Create_CommandArgumentErrors_MessagesHaveNoParameterName**: `Context.Create` is called
+with one invalid invocation of each command parser and of the shared value helpers
+(`lint --auto`, `render --kind`, `export --view`, `query list --auto`, `query bogus`,
+`query impact --walk-depth zero`, `--depth abc`); each throws an `ArgumentException` whose
+`ParamName` is null and whose message has no `(Parameter` suffix. This scenario is tested by
+`Context_Create_CommandArgumentErrors_MessagesHaveNoParameterName`.
+
+**Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is called
+with `["--log", "--silent"]`; the message is exactly `--log requires a filename argument`, so
+`--silent` is not taken as the file name. This scenario is tested by
+`Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is
+called with `["--results", "--validate"]`; the message is exactly
+`--results requires a results filename argument`. This scenario is tested by
+`Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_LogFlag_FollowedByCommandOption_ThrowsArgumentException**: `Context.Create` is
+called with `["render", "--log", "--auto", "model.sysml"]`; the message is exactly
+`--log requires a filename argument`, confirming command-scoped option names count too. This
+scenario is tested by `Context_Create_LogFlag_FollowedByCommandOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile**: `Context.Create` is called with
+`["--results", "-results.trx"]`; `ResultsFile` is `-results.trx` and the exit code is 0,
+confirming a value that only starts with `-` is accepted. This scenario is tested by
+`Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.
 
 **Context_Create_LogFlag_WithoutValue_ThrowsArgumentException**: `Context.Create` is called
 with `["--log"]` (value missing); an `ArgumentException` is thrown. This scenario is tested by
@@ -147,6 +186,17 @@ scenario is tested by `Context_WriteError_WritesToLogFile`.
 `InvalidOperationException` is thrown because the log file cannot be opened. This
 scenario is tested by `Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException`.
 
+**Context_Create_LogFlag_MissingFolder_CreatesLogFile**: `Context.Create` is called with
+`["--silent", "--log", <path>]` where the log file is two folder levels below a temporary folder
+that does not exist; after a `WriteLine`, the log file exists and holds the message. This
+scenario is tested by `Context_Create_LogFlag_MissingFolder_CreatesLogFile`.
+
+**Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException**: A temporary
+file is created and `Context.Create` is called with a log file below it
+(`<file>/sub/output.log`); an `InvalidOperationException` whose message starts with
+`Failed to open log file` is thrown. This scenario is tested by
+`Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException`.
+
 **Context_Create_QueryCommand_WithVerbToken_SetsQueryVerb**: `Context.Create` is called with
 `["query", <token>, "--element", "Pkg::Foo"]` for each of the 12 recognized verb tokens;
 `Command` equals `SysmlCommand.Query` and `Query.Verb` matches the token. This scenario is
@@ -220,6 +270,34 @@ independent of `Render.OutputDirectory`. This scenario is tested by
 is called with `["query", "list", "--output"]` (value missing); an `ArgumentException`
 containing `"--output"` is thrown. This scenario is tested by
 `Context_Create_QueryCommand_OutputWithoutValue_ThrowsArgumentException`.
+
+**Context_Create_QueryCommand_OutputFollowedByOption_ThrowsArgumentException**: `Context.Create`
+is called with `["query", "list", "--output", "--include-stdlib", "model.sysml"]`; the message is
+exactly `--output requires an output file path argument`. This scenario is tested by
+`Context_Create_QueryCommand_OutputFollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_QueryCommand_NameFollowedByOption_ThrowsArgumentException**: `Context.Create` is
+called with `["query", "find", "--name", "--kind", "part", "model.sysml"]`; Core's query parser
+reports exactly `--name requires a name filter argument`. This scenario is tested by
+`Context_Create_QueryCommand_NameFollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_QueryCommand_DashPrefixedValue_SetsNameFilter**: `Context.Create` is called with
+`["query", "find", "--name", "-Sensor", "model.sysml"]`; `Query.NameFilter` is `-Sensor`. This
+scenario is tested by `Context_Create_QueryCommand_DashPrefixedValue_SetsNameFilter`.
+
+**Context_Create_RenderCommand_ViewFollowedByOption_ThrowsArgumentException**: `Context.Create` is
+called with `["render", "--view", "--auto", "model.sysml"]`; the message is exactly
+`--view requires a view name argument`. This scenario is tested by
+`Context_Create_RenderCommand_ViewFollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_RenderCommand_DashPrefixedValue_SetsOutputDirectory**: `Context.Create` is called
+with `["render", "--output", "-diagrams", "model.sysml"]`; `Render.OutputDirectory` is `-diagrams`.
+This scenario is tested by `Context_Create_RenderCommand_DashPrefixedValue_SetsOutputDirectory`.
+
+**Context_Create_ExportCommand_OutputFollowedByOption_ThrowsArgumentException**: `Context.Create`
+is called with `["export", "--output", "--include-stdlib", "model.sysml"]`; the message is exactly
+`--output requires an output file path argument`. This scenario is tested by
+`Context_Create_ExportCommand_OutputFollowedByOption_ThrowsArgumentException`.
 
 **Context_Create_LintCommand_OutOfScopeAutoFlag_ThrowsArgumentException**: `Context.Create` is
 called with `["lint", "--auto", "file.sysml"]`; an `ArgumentException` is thrown naming both

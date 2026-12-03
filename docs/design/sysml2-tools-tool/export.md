@@ -60,7 +60,8 @@ cooperating types:
    Filtering** below).
 6. Renders the resulting `ExportResult` as an indented JSON document (`--format json`,
    default) or as JSONL (`--format jsonl`) — see **Output Model** below.
-7. Writes the rendered text to the file named by `--output` (via `File.WriteAllText`) when
+7. Writes the rendered text to the file named by `--output` (via `File.WriteAllText`, after
+   `PathHelpers.CreateParentDirectory` creates its folder when it does not exist) when
    present, or to stdout via `context.WriteLine` otherwise.
 
 #### Stdlib Filtering
@@ -243,7 +244,8 @@ implemented directly without re-spiking.
    (falling back to the unfiltered, `--target`-scoped result with a diagnostic and console
    warning on parse failure, rather than aborting).
 7. Renders as JSON or JSONL per `options.Format`.
-8. Writes to `options.Output` (file) or stdout.
+8. Writes to `options.Output` (file, after `PathHelpers.CreateParentDirectory` creates its
+   folder) or stdout.
 
 **`PrintHelp(Context context)`**: Prints the `export` usage line, its six options (with an
 explicit note that `--output` names a file, not a directory; the last is `--strict-unresolved`,
@@ -282,11 +284,18 @@ the rationale).
   (`--target`-scoped, if applicable) result, with a synthetic warning `SysmlDiagnostic`
   appended to the output and a matching `context.WriteLine` console warning; `Context.ExitCode`
   remains 0. See **Filter Narrowing** above.
+- `--output` cannot be written (a folder that cannot be created because a file has its name, an
+  existing directory named as the file, permission denied, or a malformed path): the
+  `IOException`, `UnauthorizedAccessException`, `NotSupportedException`, or `ArgumentException`
+  is caught and reported via `context.WriteError` as
+  `export: failed to write output file '<path>': <message>`; `Context.ExitCode` becomes 1.
 
 ### Dependencies
 
 - `Context`, `SysmlCommand` (in `DemaConsulting.SysML2Tools.Cli`) — reads `Export` options;
   writes output.
+- `PathHelpers` (in `DemaConsulting.SysML2Tools.Utilities`) — `CreateParentDirectory` creates
+  the folder of the `--output` file.
 - `GlobFileCollector` (in `DemaConsulting.SysML2Tools.Io`) — resolves `options.Files` glob
   patterns to concrete file paths before loading the workspace.
 - `WorkspaceLoader`, `StdlibProvider`, `SysmlWorkspace`, `SemanticIndex`, `SysmlNode`,

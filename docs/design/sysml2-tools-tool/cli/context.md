@@ -128,8 +128,8 @@ switches on `GlobalArguments.Command` to dispatch to exactly one per-command par
 - `SysmlCommand.Query` → `QueryCliArgumentParser.Parse(global.CommandArgs, global.Help)`
   → `Query`, `QueryFiles`, `QueryOutput`, and `QueryStrictUnresolved`. The `query` grammar is
   **structural**: the first
-  token after the `query` command token must be a recognized verb (validated eagerly via
-  `QueryVerbParsing.Parse`, which lists all valid tokens on failure); when no verb token is
+  token after the `query` command token must be a recognized verb (validated eagerly against
+  `QueryVerbParsing.AllTokens`, listing all valid tokens on failure); when no verb token is
   present, parsing returns `null` if `--help` was requested, otherwise throws a clear
   `ArgumentException` ("query: a verb is required...") rather than silently leaving `Query`
   null. `QueryCliArgumentParser` also pre-scans for the Tool-only `--output <file>` and
@@ -145,8 +145,10 @@ Each per-command parser rejects any flag outside its own recognized set with
 silently accepted or misinterpreted, which was possible under the previous single shared switch.
 
 After dispatch, `Create` opens the log file by calling `OpenLogFile` if `--log` was present.
-Throws `ArgumentException` for unknown or malformed arguments; throws
-`InvalidOperationException` if the log file cannot be opened.
+`OpenLogFile` first calls `PathHelpers.CreateParentDirectory` so that a log file in a folder
+that does not exist yet can be written. Throws `ArgumentException` for unknown or malformed
+arguments; throws `InvalidOperationException` if the folder cannot be created or the log file
+cannot be opened.
 
 **WriteLine**: Writes a message to standard output and to the log file.
 
@@ -176,9 +178,17 @@ Throws `ArgumentException` for unknown or malformed arguments; throws
 `Create` throws `ArgumentException` ("Unsupported argument '{arg}'") for any unrecognized flag
 at the global (no-command) scope, or one of the per-command variants
 ("Unsupported argument '{arg}' for the '{command}' command.") when a command-scoped flag does
-not belong to the active command's grammar. It throws `InvalidOperationException`
-("Failed to open log file '{path}': {detail}") when the `--log` file cannot be opened. Both
-exceptions propagate to `Program.Main`.
+not belong to the active command's grammar, or "{option} requires {description}" when an option
+that takes a value has none. `CliArgumentHelpers.GetRequiredStringArgument` treats a token that is
+one of the tool's own option names (an exact match against its list of every global and
+command-scoped option) as a missing value, so `--log --silent` and `render --view --auto` are
+errors rather than a log file named `--silent` or a view named `--auto`; any other value,
+including one that starts with `-`, is accepted. Core's `QueryArgumentParser` applies the same
+rule to its own query options. Every `ArgumentException` is created without a parameter name, so
+its message is exactly the text above with no `(Parameter 'args')` suffix. It throws
+`InvalidOperationException` ("Failed to open log file '{path}': {detail}") when the folder of the
+`--log` file cannot be created or the file cannot be opened. Both exceptions propagate to
+`Program.Main`.
 
 `WriteLine` and `WriteError` do not throw; they write to whichever output channels are
 available.
@@ -187,9 +197,11 @@ available.
 
 #### Dependencies
 
-- **.NET BCL** — `Console`, `StreamWriter`, and `Path` are the only dependencies.
+- **.NET BCL** — `Console`, `StreamWriter`, and `Path`.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of the log file.
 - **`CliArgumentHelpers`** — shared value-extraction primitives (`GetRequiredStringArgument`,
-  `GetRequiredIntArgument`) used by `GlobalArgumentParser` and every per-command parser. This is
+  `GetRequiredIntArgument`) used by `GlobalArgumentParser` and every per-command parser, together
+  with the list of every option name of the tool that a value may not be. This is
   the one deliberate piece of DRY sharing across parsers; command scoping/dispatch itself is not
   shared.
 - **`LintOptions`/`LintArgumentParser`**, **`RenderCommandOptions`/`RenderArgumentParser`**,

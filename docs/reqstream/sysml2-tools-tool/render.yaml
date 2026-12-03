@@ -104,6 +104,19 @@ sections:
         tests:
           - RenderSubsystem_NoOutputDir_UsesCurrentDirectory
 
+      - id: SysML2Tools-Tool-Render-OutputFolder
+        title: >-
+          The render command shall create the output folder when it does not exist, and report a
+          folder or file that cannot be written as an error with exit code 1.
+        justification: |
+          Documentation builds direct the diagrams into a folder such as `docs/diagrams/` that
+          may not exist yet. A folder that cannot be created (for example because a file has its
+          name) must be a clear error rather than an unexpected crash, so the user can correct the
+          path.
+        tests:
+          - RenderSubsystem_OutputInMissingFolder_CreatesFolderAndWritesFiles
+          - RenderSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne
+
       - id: SysML2Tools-Tool-Render-Empty
         title: >-
           The render command shall report a diagnostic message and write no output files

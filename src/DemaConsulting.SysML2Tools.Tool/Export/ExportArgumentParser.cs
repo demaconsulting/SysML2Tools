@@ -47,7 +47,8 @@ internal static class ExportArgumentParser
     /// <returns>The parsed <see cref="ExportOptions"/>.</returns>
     /// <exception cref="ArgumentException">
     ///     Thrown when an unrecognized flag is supplied, or a recognized flag requiring a value is
-    ///     missing one.
+    ///     missing one (another option of the tool in place of the value counts as missing). The
+    ///     exception has no parameter name.
     /// </exception>
     public static ExportOptions Parse(IReadOnlyList<string> commandArgs)
     {
@@ -97,7 +98,7 @@ internal static class ExportArgumentParser
                     if (arg.StartsWith("-", StringComparison.Ordinal))
                     {
                         throw new ArgumentException(
-                            $"Unsupported argument '{arg}' for the 'export' command.", nameof(commandArgs));
+                            $"Unsupported argument '{arg}' for the 'export' command.");
                     }
 
                     files.Add(arg);

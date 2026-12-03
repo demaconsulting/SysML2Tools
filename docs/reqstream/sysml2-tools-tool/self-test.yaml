@@ -35,6 +35,7 @@ sections:
         children:
           - Template-Validation-TrxResults
           - Template-Validation-XmlResults
+          - Template-Validation-ResultsFolder
         tests:
           - SelfTestSubsystem_ValidationWorkflow_WithTrxFile_GeneratesResults
           - SelfTestSubsystem_ValidationWorkflow_WithJUnitFile_GeneratesResults

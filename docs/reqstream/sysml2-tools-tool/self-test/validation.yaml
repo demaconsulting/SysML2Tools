@@ -23,6 +23,7 @@ sections:
           - SysML2Tools-Tool-Export-SelfTest
         tests:
           - Validation_Run_WithSilentContext_PrintsSummary
+          - Validation_Run_InformationTable_AllRowsHaveSameWidth
           - Validation_Run_WithSilentContext_ExitCodeIsZero
 
       - id: Template-Validation-TrxResults
@@ -59,6 +60,18 @@ sections:
           surface output configuration errors automatically.
         tests:
           - Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile
+
+      - id: Template-Validation-ResultsFolder
+        title: >-
+          The Validation class shall create the missing folder of the results file before writing
+          it, and report an error and set exit code 1 when the folder cannot be created.
+        justification: |
+          CI pipelines commonly write the results into a folder that a later step collects, such
+          as `artifacts/results/`. Creating the folder avoids a needless failure, and a folder
+          that cannot be created must fail loudly so the evidence is not silently lost.
+        tests:
+          - Validation_Run_WithResultsFileInMissingFolder_WritesFile
+          - Validation_Run_WithResultsFolderBlockedByFile_ReportsError
 
       - id: SysML2Tools-Tool-Validation-LintSelfTest
         title: >-

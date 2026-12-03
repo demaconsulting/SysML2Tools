@@ -27,6 +27,7 @@ using DemaConsulting.SysML2Tools.Parser;
 using DemaConsulting.SysML2Tools.Semantic;
 using DemaConsulting.SysML2Tools.Semantic.Model;
 using DemaConsulting.SysML2Tools.Stdlib;
+using DemaConsulting.SysML2Tools.Utilities;
 
 namespace DemaConsulting.SysML2Tools.Export;
 
@@ -98,7 +99,7 @@ internal static class ExportCommand
     public static async Task RunAsync(Context context)
     {
         var options = context.Export
-                      ?? throw new ArgumentException("export: no export options were parsed.", nameof(context));
+                      ?? throw new ArgumentException("export: no export options were parsed.");
 
         // Reject unsupported --format values up front, before doing any work, mirroring the
         // query/render commands' --format validation style.
@@ -107,8 +108,7 @@ internal static class ExportCommand
             !format.Equals("jsonl", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
-                $"export: unsupported --format value '{format}'. Valid values are: json, jsonl.",
-                nameof(context));
+                $"export: unsupported --format value '{format}'. Valid values are: json, jsonl.");
         }
 
         // Validate that at least one file pattern was supplied
@@ -228,23 +228,19 @@ internal static class ExportCommand
         {
             try
             {
-                // Ensure the parent directory exists (mirroring 'render's Directory.CreateDirectory
-                // guard for its --output directory), so a nonexistent output path fails cleanly
-                // rather than throwing DirectoryNotFoundException from WriteAllTextAsync below.
-                var outputDir = Path.GetDirectoryName(Path.GetFullPath(options.Output));
-                if (!string.IsNullOrEmpty(outputDir))
-                {
-                    Directory.CreateDirectory(outputDir);
-                }
+                // Create the folder of the output file when it does not exist, so a nonexistent
+                // output path does not fail with DirectoryNotFoundException from WriteAllTextAsync below.
+                PathHelpers.CreateParentDirectory(options.Output);
 
                 await File.WriteAllTextAsync(options.Output, rendered).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
+                                             or ArgumentException)
             {
                 // Covers cases such as '--output' pointing at an existing directory (unlike
-                // 'render', where --output is a directory), a read-only/locked target, or an
-                // otherwise-invalid path, surfacing a clean error instead of an unhandled
-                // exception with a stack trace.
+                // 'render', where --output is a directory), a folder that cannot be created
+                // because a file has its name, a read-only/locked target, or a malformed path,
+                // surfacing a clean error instead of an unhandled exception with a stack trace.
                 context.WriteError($"export: failed to write output file '{options.Output}': {ex.Message}");
                 return;
             }

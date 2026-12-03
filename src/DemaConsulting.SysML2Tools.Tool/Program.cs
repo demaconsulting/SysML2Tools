@@ -20,6 +20,7 @@
 
 using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 using DemaConsulting.SysML2Tools.Cli;
 using DemaConsulting.SysML2Tools.Export;
 using DemaConsulting.SysML2Tools.Lint;
@@ -65,10 +66,9 @@ internal static class Program
     /// <remarks>
     ///     The <c>help</c> command is offered the arguments first: it is not an option, so it is answered
     ///     from the help cards before the options are parsed, and <c>--silent</c> and <c>--log</c> do not
-    ///     apply to it. <see cref="ArgumentException"/> and <see cref="InvalidOperationException"/> are
-    ///     treated as expected errors: their messages are written to stderr and exit code 1 is returned
-    ///     without a stack trace. Any other exception is written to stderr and then re-thrown so that the
-    ///     runtime can record it in event logs.
+    ///     apply to it. Expected failures (see <see cref="IsExpectedError"/>) have their messages written to
+    ///     stderr as <c>Error: {message}</c>, and exit code 1 is returned without a stack trace. Any other
+    ///     exception is written to stderr and then re-thrown so that the runtime can record it in event logs.
     /// </remarks>
     public static async Task<int> Main(string[] args)
     {
@@ -89,15 +89,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions and return error code
-            await Console.Error.WriteLineAsync($"Error: {ex.Message}").ConfigureAwait(false);
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions and return error code
+            // Print expected failures (bad arguments, file or data problems) and return error code
             await Console.Error.WriteLineAsync($"Error: {ex.Message}").ConfigureAwait(false);
             return 1;
         }
@@ -108,6 +102,35 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors (<see cref="ArgumentException"/>,
+    ///     <see cref="InvalidOperationException"/>), file-system errors (<see cref="IOException"/> and its
+    ///     subclasses, <see cref="UnauthorizedAccessException"/>), and bad-data errors
+    ///     (<see cref="FormatException"/>, <see cref="InvalidDataException"/>, and
+    ///     <see cref="JsonException"/> from the JSON the tool reads, such as its compressed standard-library
+    ///     data); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, data), so a one-line
+    ///     <c>Error:</c> message and exit code 1 serve the user better than a stack trace and a runtime
+    ///     crash code. The ANTLR parsers report syntax errors as diagnostics through their error
+    ///     listeners rather than throwing, and the tool has no network code, so no parser-recognition or
+    ///     HTTP exception types are listed; a future reader of XML, YAML, or the network adds its
+    ///     exception types to this single list. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or JsonException;
 
     /// <summary>
     ///     Runs the program logic based on the provided context.

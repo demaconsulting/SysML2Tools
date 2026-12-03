@@ -28,6 +28,47 @@ namespace DemaConsulting.SysML2Tools.Cli;
 internal static class CliArgumentHelpers
 {
     /// <summary>
+    ///     Every option name the tool accepts, global or command-scoped; keep in step with
+    ///     <see cref="GlobalArgumentParser"/>, the <c>lint</c>, <c>render</c>, and <c>export</c>
+    ///     argument parsers, <c>QueryCliArgumentParser</c>, and Core's <c>QueryArgumentParser</c>.
+    /// </summary>
+    /// <remarks>
+    ///     An option that takes a value must not swallow another option of the tool as that value
+    ///     (for example <c>--log --silent</c>, or <c>render --view --auto</c>), so the next token is
+    ///     checked against this exact list. Other values that start with <c>-</c> are still accepted.
+    ///     The list spans every command because the global options are parsed first and may appear
+    ///     anywhere on the command line, so any option of the tool can follow a value-taking option.
+    /// </remarks>
+    private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+    {
+        // Global options (GlobalArgumentParser)
+        "-v", "--version",
+        "-?", "-h", "--help",
+        "--silent",
+        "--validate",
+        "--log",
+        "--results", "--result",
+        "--depth",
+
+        // Command-scoped options shared by several commands
+        "--strict-unresolved",
+        "--output",
+        "--format",
+        "--filter",
+        "--walk-depth",
+        "--include-stdlib",
+
+        // Render options (RenderArgumentParser)
+        "--view", "--auto", "--view-type", "--view-target",
+
+        // Query options (Core QueryArgumentParser)
+        "--element", "-e", "--direction", "--kind", "--name", "--heading", "--include-connections",
+
+        // Export options (ExportArgumentParser)
+        "--target"
+    };
+
+    /// <summary>
     ///     Gets a required string argument value, advancing <paramref name="index"/> past it.
     /// </summary>
     /// <param name="arg">The flag token that requires the value (used in error messages).</param>
@@ -37,16 +78,26 @@ internal static class CliArgumentHelpers
     /// </param>
     /// <param name="description">Description of what's required, used in error messages.</param>
     /// <returns>The argument value.</returns>
-    /// <exception cref="ArgumentException">Thrown when no value is available at <paramref name="index"/>.</exception>
+    /// <remarks>
+    ///     A token that is one of the tool's own option names (an exact match) is treated as a
+    ///     missing value; any other value, including one that starts with <c>-</c>, is accepted.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when no value is available at <paramref name="index"/>, or the token there is one of
+    ///     the tool's own option names. The exception has no parameter name, so its message is exactly
+    ///     <c>"{arg} requires {description}"</c>, as <c>Program</c> prints it.
+    /// </exception>
     public static string GetRequiredStringArgument(
         string arg,
         IReadOnlyList<string> args,
         ref int index,
         string description)
     {
-        if (index >= args.Count)
+        // A missing value, or another option of the tool in its place, is a missing value
+        if (index >= args.Count || KnownOptions.Contains(args[index]))
         {
-            throw new ArgumentException($"{arg} requires {description}", nameof(args));
+            // No parameter name: Program prints the message, which must not end in "(Parameter 'args')"
+            throw new ArgumentException($"{arg} requires {description}");
         }
 
         return args[index++];
@@ -66,8 +117,9 @@ internal static class CliArgumentHelpers
     /// <param name="max">Maximum valid value (inclusive).</param>
     /// <returns>The argument value as an integer in [<paramref name="min"/>, <paramref name="max"/>].</returns>
     /// <exception cref="ArgumentException">
-    ///     Thrown when no value is available at <paramref name="index"/>, or the value is not an
-    ///     integer within range.
+    ///     Thrown when no value is available at <paramref name="index"/>, the token there is one of the
+    ///     tool's own option names, or the value is not an integer within range. The exception has no
+    ///     parameter name.
     /// </exception>
     public static int GetRequiredIntArgument(
         string arg,
@@ -80,7 +132,7 @@ internal static class CliArgumentHelpers
         var value = GetRequiredStringArgument(arg, args, ref index, description);
         if (!int.TryParse(value, out var result) || result < min || result > max)
         {
-            throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}", nameof(args));
+            throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}");
         }
 
         return result;

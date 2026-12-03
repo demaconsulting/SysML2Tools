@@ -73,6 +73,18 @@ sections:
         tests:
           - ExportSubsystem_OutputFlag_WritesToFileInsteadOfStdout
 
+      - id: SysML2Tools-Tool-Export-OutputFolder
+        title: >-
+          The export command shall create the folder of its --output file when it does not exist,
+          and report a folder or file that cannot be written as an error with exit code 1.
+        justification: |
+          Exports are commonly written into a folder that a later step (such as an AI harness)
+          reads. A folder that cannot be created must be a clear error rather than an unexpected
+          crash, so the user can correct the path.
+        tests:
+          - ExportIntegration_OutputInMissingDirectory_CreatesDirectoryAndSucceeds
+          - ExportSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne
+
       - id: SysML2Tools-Tool-Export-StdlibFilter
         title: >-
           The export command shall exclude OMG standard-library declarations and edges from

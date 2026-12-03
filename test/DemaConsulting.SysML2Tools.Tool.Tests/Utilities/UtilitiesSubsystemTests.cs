@@ -179,5 +179,32 @@ public class UtilitiesSubsystemTests
             lines);
         Assert.All(lines, line => Assert.DoesNotContain('\n', line));
     }
+
+    /// <summary>
+    ///     Test that the utilities subsystem prepares an output file path in a folder that does not exist yet.
+    /// </summary>
+    [Fact]
+    public void UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile()
+    {
+        // Arrange: a safe output path below a folder that does not exist
+        var rootDir = PathHelpers.SafePathCombine(Path.GetTempPath(), $"output_{Guid.NewGuid()}");
+        var outputFile = PathHelpers.SafePathCombine(rootDir, "reports/result.txt");
+        try
+        {
+            // Act: create the folder of the output file, then write the file
+            PathHelpers.CreateParentDirectory(outputFile);
+            File.WriteAllText(outputFile, "result");
+
+            // Assert: the file was written into the new folder
+            Assert.Equal("result", File.ReadAllText(outputFile));
+        }
+        finally
+        {
+            if (Directory.Exists(rootDir))
+            {
+                Directory.Delete(rootDir, true);
+            }
+        }
+    }
 }
 

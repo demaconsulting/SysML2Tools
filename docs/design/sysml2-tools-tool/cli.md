@@ -17,10 +17,12 @@ which answers the `help` command from the built-in help cards.
 - *Type*: In-process .NET static method.
 - *Role*: Provider.
 - *Contract*: Parses `string[] args` into flag properties and opens the log file if `--log` is
-  present. Returns a fully initialized `Context`. Accepts `--result` as a legacy alias for
-  `--results`.
-- *Constraints*: Throws `ArgumentException` for unknown or malformed arguments; throws
-  `InvalidOperationException` when the log file cannot be opened.
+  present, creating the folder of the log file when it does not exist. Returns a fully
+  initialized `Context`. Accepts `--result` as a legacy alias for `--results`.
+- *Constraints*: Throws `ArgumentException` (without a parameter name) for unknown or malformed
+  arguments, including another option name of the tool given in place of an option's value;
+  throws `InvalidOperationException` when the folder of the log file cannot be created or the
+  log file cannot be opened.
 
 **Context.WriteLine**: Writes a message to stdout and to the log file.
 
@@ -77,8 +79,10 @@ code of its own. The `Program` unit first offers the arguments to `HelpCommand`,
 `Context` at the start of each other invocation and passes it to all other units that produce
 output.
 
-`Context` has no dependencies on other tool subsystems; it uses only .NET BCL types
-(`Console`, `StreamWriter`). `HelpCommand` is the only unit that uses the HelpCards OTS
+The subsystem depends on one other tool subsystem: `Context` calls
+`PathHelpers.CreateParentDirectory` (see *Utilities*) to create the folder of the log file.
+Otherwise `Context` uses only .NET BCL types (`Console`, `StreamWriter`). `HelpCommand` is the
+only unit that uses the HelpCards OTS
 library, and it reads the command names from `SysmlCommand` so that `help <command>` stays in
 step with the commands that `Context` accepts.
 

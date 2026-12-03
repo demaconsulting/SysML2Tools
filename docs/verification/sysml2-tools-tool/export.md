@@ -25,7 +25,9 @@ shape. Tests run against the tool's target framework.
 
 - `--format json` (and the default, no `--format`) and `--format jsonl` both parse and
   dispatch without error; an unrecognized `--format` value produces an `ArgumentException`.
-- `--output <file>` writes the rendered document to the named file instead of stdout.
+- `--output <file>` writes the rendered document to the named file instead of stdout, creating
+  its folder when missing; a folder that cannot be created is a `failed to write output file`
+  error with exit code 1.
 - `--include-stdlib` toggles whether stdlib-seeded declarations/edges appear in the export;
   omitting it excludes them by default, matching `query`'s convention.
 - Diagnostics are always present in the export output regardless of `--include-stdlib`.
@@ -126,6 +128,11 @@ new syntax exports none of the new property names.
 **`ExportSubsystem_OutputFlag_WritesToFileInsteadOfStdout`**: Verifies `--output <path>`
 writes the rendered document to the named file and that stdout does not contain the JSON
 body.
+
+**`ExportSubsystem_OutputFolderBlockedByFile_ReportsErrorAndExitsOne`**: Runs
+`export --output <file>/sub/out.json` through `Program.Main`, where `<file>` is an existing
+temporary file, and verifies exit code 1 and a single stderr line starting with
+`export: failed to write output file '<path>'`, with no `Unexpected error`.
 
 **`ExportSubsystem_NoIncludeStdlib_ExcludesStdlib`** /
 **`ExportSubsystem_IncludeStdlib_IncludesStdlibAndIncreasesSize`**: Verifies stdlib
@@ -234,6 +241,11 @@ supplying both `--target VehicleDefinitions::Vehicle` and a supported (always-ma
 smaller than an unscoped baseline export, contains no synthetic `--filter`-failure
 diagnostic, and that every declaration key and edge endpoint lies within the `--target`
 subtree. Satisfies `SysML2Tools-Tool-Export-Target` and `SysML2Tools-Tool-Export-Filter`.
+
+**`ExportIntegration_OutputInMissingDirectory_CreatesDirectoryAndSucceeds`**: A full CLI
+end-to-end test (via `Runner.Run`) that runs `export --format json --output <path>` with the file
+below a temporary folder that does not exist, and asserts exit code 0 and that the file was
+written. Satisfies `SysML2Tools-Tool-Export-OutputFolder`.
 
 #### Validation_RunExportSelfTest_ValidModel_Passes (ValidationTests.cs)
 

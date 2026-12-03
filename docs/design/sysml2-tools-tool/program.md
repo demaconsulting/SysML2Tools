@@ -28,9 +28,25 @@ locally.
 First offers the arguments to `HelpCommand.Default.TryRun`; when the first argument is `help`, the help command answers
 from the help cards and `Main` returns its exit code without creating a `Context`, so `--silent` and `--log` do not
 apply to it. Otherwise creates a `Context` using `Context.Create(args)`, calls `Run(context)`, and returns
-`context.ExitCode`. Catches `ArgumentException` and `InvalidOperationException` — writes `"Error: {message}"` to stderr
-and returns 1. Catches any other `Exception` — writes `"Unexpected error: {message}"` to stderr and re-throws so the
-runtime can record it.
+`context.ExitCode`. Catches any exception for which `IsExpectedError` returns true — writes `"Error: {message}"` to
+stderr and returns 1. Catches any other `Exception` — writes `"Unexpected error: {message}"` to stderr and re-throws so
+the runtime can record it.
+
+**IsExpectedError**: Classifies an exception that reached `Main`.
+
+- *Parameters*: `Exception ex` — the exception; not null.
+- *Returns*: `bool` — true for `ArgumentException`, `InvalidOperationException`, `IOException`
+  (and its subclasses, such as `FileNotFoundException`), `UnauthorizedAccessException`,
+  `FormatException`, `InvalidDataException`, and `System.Text.Json.JsonException`; false otherwise.
+- *Preconditions*: None.
+- *Postconditions*: None; the method has no side effects.
+
+The listed failures are caused by what the user supplied (arguments, files, or data), so they
+are reported as a plain error rather than as a defect. `JsonException` covers the JSON the tool
+reads (its compressed standard-library data). The ANTLR parsers report syntax errors as
+diagnostics through their error listeners instead of throwing, and the tool has no network
+code, so no recognition or HTTP exception types are listed; a future reader of other formats
+or of the network adds its exception types to this single list.
 
 **Run**: Dispatches execution based on parsed flags.
 
@@ -76,10 +92,11 @@ Downstream projects replace this method body with actual tool behavior.
 
 ### Error Handling
 
-`Main` handles errors at two levels. Expected errors (`ArgumentException` and
-`InvalidOperationException`) are written to stderr as `"Error: {message}"` and cause exit
-code 1 without a stack trace. Unexpected errors (`Exception`) are written to stderr as
-`"Unexpected error: {message}"` and re-thrown so the runtime can record them in event logs.
+`Main` handles errors at two levels. Expected errors (those for which `IsExpectedError` returns
+true: argument, operation, file-system, and bad-data exceptions) are written to stderr as
+`"Error: {message}"` and cause exit code 1 without a stack trace. Unexpected errors
+(`Exception`) are written to stderr as `"Unexpected error: {message}"` and re-thrown so the
+runtime can record them in event logs.
 `Run`, `PrintBanner`, `PrintHelp`, and `RunToolLogic` do not catch exceptions; all errors
 propagate to `Main`.
 

@@ -22,6 +22,7 @@ using DemaConsulting.SysML2Tools.Export;
 using DemaConsulting.SysML2Tools.Lint;
 using DemaConsulting.SysML2Tools.Query;
 using DemaConsulting.SysML2Tools.Render;
+using DemaConsulting.SysML2Tools.Utilities;
 
 namespace DemaConsulting.SysML2Tools.Cli;
 
@@ -161,8 +162,13 @@ internal sealed class Context : IDisposable
     /// </summary>
     /// <param name="args">Command-line arguments.</param>
     /// <returns>A new Context instance.</returns>
-    /// <exception cref="ArgumentException">Thrown when arguments are invalid.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when the specified log file cannot be opened.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when arguments are invalid. The exception has no parameter name, so its message is exactly
+    ///     the text <c>Program</c> prints after <c>Error: </c>.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder of the specified log file cannot be created or the log file cannot be opened.
+    /// </exception>
     public static Context Create(string[] args)
     {
         // Validate input
@@ -206,7 +212,8 @@ internal sealed class Context : IDisposable
                     arg => arg.StartsWith("-", StringComparison.Ordinal));
                 if (badArg != null)
                 {
-                    throw new ArgumentException($"Unsupported argument '{badArg}'", nameof(args));
+                    // No parameter name: Program prints the message, which must not end in "(Parameter 'args')"
+                    throw new ArgumentException($"Unsupported argument '{badArg}'");
                 }
 
                 break;
@@ -243,10 +250,19 @@ internal sealed class Context : IDisposable
     ///     Opens the log file for writing
     /// </summary>
     /// <param name="logFile">Log file path</param>
+    /// <remarks>
+    ///     The folder of the log file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be opened.
+    /// </exception>
     private void OpenLogFile(string logFile)
     {
         try
         {
+            // Create the folder of the log file when it does not exist
+            PathHelpers.CreateParentDirectory(logFile);
+
             // Open with AutoFlush enabled so log entries are immediately written to disk
             // even if the application terminates unexpectedly before Dispose is called
             _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };

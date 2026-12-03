@@ -23,5 +23,7 @@ package SysML2ToolsTool_ExportCommand {
         dependency ExportCommand to SysML2ToolsLanguage_SysmlNode::SysmlNode;
         dependency ExportCommand to SysML2ToolsLanguage_SysmlEdge::SysmlEdge;
         dependency ExportCommand to SysML2ToolsLanguage_FilterExpressionEvaluator::FilterExpressionEvaluator;
+        // Creates the folder of the --output file before writing it.
+        dependency ExportCommand to SysML2ToolsTool_PathHelpers::PathHelpers;
     }
 }

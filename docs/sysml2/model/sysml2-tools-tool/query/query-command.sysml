@@ -26,5 +26,7 @@ package SysML2ToolsTool_QueryCommand {
         dependency QueryCommand to SysML2ToolsStdlib_StdlibProvider::StdlibProvider;
         dependency QueryCommand to SysML2ToolsLanguage_WorkspaceLoader::WorkspaceLoader;
         dependency QueryCommand to SysML2ToolsLanguage_SysmlNode::SysmlNode;
+        // Creates the folder of the --output file before writing it.
+        dependency QueryCommand to SysML2ToolsTool_PathHelpers::PathHelpers;
     }
 }
