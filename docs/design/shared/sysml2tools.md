@@ -1,11 +1,10 @@
 ## SysML2Tools Shared Package Design
 
-DemaConsulting.SysML2Tools.Tool is the tool developed by this project. An earlier released version of
-it lints, renders, and queries the repository's SysML2 architecture model under `docs/sysml2/` in this
-project's own CI pipeline. Because this repository uses its own published package, it is classified as
-a **Shared Package** rather than OTS. The pinned, published release is a different artifact from the
-in-repository build that this project develops and tests, so the model is always checked by a stable,
-independent copy of the tool.
+DemaConsulting.SysML2Tools.Tool is the tool developed by this project. An earlier released version of it lints, renders,
+and queries the repository's SysML2 architecture model under `docs/sysml2/` in this project's own CI pipeline. Because
+this repository uses its own published package, it is classified as a **Shared Package** rather than OTS. The published
+release at the version pinned in `.config/dotnet-tools.json` is a different artifact from the in-repository build that
+this project develops and tests, so the model is always checked by a stable, independent copy of the tool.
 
 ### Advertised Features Consumed
 
@@ -66,5 +65,5 @@ delivered SysML2Tools packages.
   produced by `--validate`.
 - The `--results` flag produces a valid TRX file parseable by ReqStream.
 - The `lint`, `render`, and `query` commands and the `--strict-unresolved` option behave as documented
-  in the SysML2Tools User Guide for the pinned version.
+  in the SysML2Tools User Guide for the version pinned in `.config/dotnet-tools.json`.
 - The tool exits non-zero when linting or rendering finds an error, causing CI to fail immediately.
