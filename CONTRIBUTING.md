@@ -169,7 +169,7 @@ dotnet test --collect "XPlat Code Coverage"
 
 ```bash
 # Run self-validation tests
-dotnet run --project src/DemaConsulting.SysML2Tools \
+dotnet run --project src/DemaConsulting.SysML2Tools.Tool \
   --configuration Release --framework net10.0 --no-build -- --validate
 ```
 
@@ -270,6 +270,11 @@ pwsh ./lint.ps1 -All
 ```
 
 Run `pwsh ./lint.ps1 -Help` (or `fix.ps1`, `build.ps1`) for all switches; each script requires a scope.
+
+The `sysml2tools` check lints the architecture model under `docs/sysml2/` with the SysML2Tools tool built from this
+repository, never a pinned release: `lint.ps1` builds `src/DemaConsulting.SysML2Tools.Tool` and runs it. In CI the
+check runs in the build-docs job, on the tool installed from the package that the build job produced, once the tests
+and self-validation have passed; the same tool renders the design diagrams.
 
 ### 3. Code Coverage
 
