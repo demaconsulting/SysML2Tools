@@ -102,14 +102,14 @@ sections:
           software-structure models.
         tags: [quality]
         justification: |
-          Software-structure documentation depends on SysML2Tools' model-linting
-          and diagram-rendering capabilities. This grouping requirement links those
-          Shared Package requirements to the quality root so they participate in orphan
-          detection without being falsely reported as disconnected from SysML2Tools
-          functionality.
+          Software-structure documentation depends on the model being linted and its
+          views rendered in CI by the tool this repository builds, after that build's
+          tests and self-validation pass. This grouping requirement links the
+          requirements of its strict lint and SVG rendering, which the repository's own
+          tests verify, to the quality root.
         children:
-          - SysML2Tools-Shared-SysML2Tools-Lint
-          - SysML2Tools-Shared-SysML2Tools-Render
+          - SysML2Tools-Tool-Lint-StrictUnresolved
+          - SysML2Tools-Tool-Render-Format
 
       - id: SysML2Tools-Quality-Linting
         title: The repository shall lint its YAML, Markdown, and spelling on every CI run and fail on any finding.

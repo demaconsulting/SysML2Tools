@@ -1,7 +1,7 @@
 package OtsDependencies {
     private import SoftwareItemMetadata::*;
 
-    doc /* Runtime off-the-shelf (OTS) dependencies that ship with SysML2Tools. The build, test, and compliance tools are in tools.sysml; the previous SysML2Tools release that lints and renders this model is a Shared Package in shared.sysml. */
+    doc /* Runtime off-the-shelf (OTS) dependencies that ship with SysML2Tools. The build, test, and compliance tools are in tools.sysml. */
 
     part def Antlr4 {
         doc /* OTS: ANTLR4 runtime (Antlr4.Runtime.Standard) used by the generated lexer, parser, and visitor. */

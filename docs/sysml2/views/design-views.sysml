@@ -10,7 +10,7 @@
 //   - ToolchainView: an interconnection view of the Toolchain and its OTS tools (runtime OTS parts are drawn
 //     inside the system frames of SoftwareStructureView).
 //   - {System}View: the system def plus its direct subsystems as part nodes. The Tool system owns
-//     twelve parts (eight software items, three runtime OTS items, and the SysML2Tools Shared Package), which as one tree row is too wide, so it is an interconnection view whose part
+//     eleven parts (eight software items and three runtime OTS items), which as one tree row is too wide, so it is an interconnection view whose part
 //     boxes wrap into rows.
 //   - {Subsystem}View: for a subsystem with a few units, the subsystem def as the tree root with
 //     its unit part usages as part nodes (diamond edges), the unit defs, and the suppliers of the
@@ -67,7 +67,7 @@ package SysML2ToolsDesignViews {
     }
 
     view ToolView : InterconnectionView {
-        doc /* The Tool system with its twelve direct parts as part boxes (an interconnection view, because twelve part nodes in one tree row are too wide). */
+        doc /* The Tool system with its eleven direct parts as part boxes (an interconnection view, because eleven part nodes in one tree row are too wide). */
         expose SysML2ToolsTool::SysML2ToolsToolSystem;
     }
 
