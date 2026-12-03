@@ -286,7 +286,9 @@ if ($run.sysml2tools) {
     Write-Host "Linting: sysml2tools..."
     # [PROJECT-SPECIFIC] SysML2 architecture model validation with this repository's own SysML2Tools tool:
     # the executable named by SYSML2TOOLS_EXE (CI: the tool installed from the built package), otherwise the
-    # tool built here from source (Release, net10.0) and run from its dll.
+    # tool built here from source (Release, net10.0) and run from its dll. Before that build, the
+    # pre-compiled stdlib.json.gz resource is regenerated with StdlibGen, the same step build.ps1 runs
+    # first (Update-StdlibResource), so a fresh checkout or a stdlib change lints with a correct tool.
     # --strict-unresolved reports unresolved references as errors (non-zero exit code). Other
     # diagnostics, such as duplicate root packages or import cycles, are still only warnings that
     # do not change the exit code, so the output is captured and any remaining warning line also
@@ -295,14 +297,25 @@ if ($run.sysml2tools) {
     if ($env:SYSML2TOOLS_EXE) {
         $sysmlCommand = @($env:SYSML2TOOLS_EXE)
     } else {
-        $sysmlProject = 'src/DemaConsulting.SysML2Tools.Tool'
-        $buildOutput = dotnet build $sysmlProject -c Release -f net10.0 --nologo -v quiet 2>&1
+        $sysmlProject = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Tool'
+        $stdlibDir = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Stdlib/Stdlib'
+        $stdlibOutput = Join-Path $PSScriptRoot 'src/DemaConsulting.SysML2Tools.Stdlib/Resources/stdlib.json.gz'
+        $stdlibGenProject = Join-Path $PSScriptRoot 'src/Tools/StdlibGen/StdlibGen.csproj'
+        $stdlibOutputText = dotnet run --project $stdlibGenProject --configuration Release -- --stdlib-dir $stdlibDir --output $stdlibOutput 2>&1
         if ($LASTEXITCODE -ne 0) {
-            $buildOutput | Write-Host
-            Write-Host "Error: the SysML2Tools tool could not be built."
+            # Never build the tool against a stale or missing resource
+            $stdlibOutputText | Write-Host
+            Write-Host "Error: stdlib.json.gz could not be regenerated with StdlibGen."
             $lintError = $true
         } else {
-            $sysmlCommand = @('dotnet', (Join-Path $sysmlProject 'bin/Release/net10.0/DemaConsulting.SysML2Tools.dll'))
+            $buildOutput = dotnet build $sysmlProject -c Release -f net10.0 --nologo -v quiet 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                $buildOutput | Write-Host
+                Write-Host "Error: the SysML2Tools tool could not be built."
+                $lintError = $true
+            } else {
+                $sysmlCommand = @('dotnet', (Join-Path $sysmlProject 'bin/Release/net10.0/DemaConsulting.SysML2Tools.dll'))
+            }
         }
     }
     if ($sysmlCommand.Count -gt 0 -and (Test-Path docs/sysml2)) {

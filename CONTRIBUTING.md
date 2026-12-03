@@ -220,9 +220,11 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
   read alike. State the result when it matters with `exit:` (default 0) and `expect:`, a short fragment that must
   appear somewhere in the console output; `expect` cannot check a file that the command writes. Keep each
   `description` to about 50 characters.
-- **Getting started.** Say how to install the tool for CI: the .NET version it needs (from `TargetFramework`), a
-  local tool manifest, and the global install as the alternative. The CI example must be a complete GitHub Actions
-  steps snippet (`language: yaml`) with `actions/setup-dotnet` for that .NET version, `dotnet tool restore`, and a
+- **Getting started.** This card is for downstream users, who install the released tool in their own repositories;
+  this repository does not follow it, because it lints its model with the tool it builds (see *Linting* below). Say
+  how users install the tool for CI: the .NET version it needs (from `TargetFramework`), a local tool manifest, and
+  the global install as the alternative. The CI example must be a complete GitHub Actions steps snippet
+  (`language: yaml`) with `actions/setup-dotnet` for that .NET version, `dotnet tool restore`, and a
   `dotnet sysml2tools` step that lints the model; prose alone is not enough. Mark the install and CI examples as
   `snippet` examples so that the example runner does not run them.
 - **Input files.** Show complete files only for formats that users author, such as the sample model of the
