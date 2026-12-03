@@ -72,7 +72,7 @@ $checks = [ordered]@{
     reqstream   = @{ Title = 'reqstream';        Skip = 'no requirements files changed' }
     versionmark = @{ Title = 'versionmark';      Skip = '.versionmark.yaml not changed' }
     reviewmark  = @{ Title = 'reviewmark';       Skip = 'no reviewed files changed' }
-    sysml2tools = @{ Title = 'sysml2tools';      Skip = 'no SysML2 model or tool source files changed' }
+    sysml2tools = @{ Title = 'sysml2tools';      Skip = 'no SysML2 model or tool build input changed' }
     format      = @{ Title = 'dotnet format';    Skip = 'no C# or project files changed' }
 }
 
@@ -153,8 +153,10 @@ if ($Changed) {
         # ReviewMark: its definition and the files its 'needs-review' patterns track
         $inputsChanged.reviewmark = $toolManifest -or (Test-AnyMatch $files "^\.reviewmark\.yaml$|$(Get-ReviewMarkPattern)")
 
-        # SysML2Tools: the architecture model, and the sources of this repository's own tool that lints it
-        $inputsChanged.sysml2tools = Test-AnyMatch $files '^docs/sysml2/|^src/DemaConsulting\.SysML2Tools\.(Tool|Core|Language|Stdlib)/'
+        # SysML2Tools: the architecture model, and the whole input chain of this repository's own tool that lints
+        # it: the Tool project and its transitive ProjectReferences (Core, Stdlib, Language), StdlibGen (which
+        # regenerates the Stdlib resource before the tool is built), and global.json (the SDK that builds them)
+        $inputsChanged.sysml2tools = Test-AnyMatch $files '^docs/sysml2/|^src/DemaConsulting\.SysML2Tools\.(Tool|Core|Language|Stdlib)/|^src/Tools/StdlibGen/|^global\.json$'
 
         # dotnet format: the changed .cs files only, or everything when project or build configuration changed
         $formatScope = Get-DotnetFormatScope $files
