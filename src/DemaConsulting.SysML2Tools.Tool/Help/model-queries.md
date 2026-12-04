@@ -68,36 +68,52 @@ examples:
       dotnet tool restore
       dotnet {{tool}} query list --kind "part def" 'docs/sysml2/**/*.sysml'
 ---
-A SysML v2 model can describe the structure of a system: its parts,
-what each is for, where its files are, what it depends on, and which
-requirements it meets. [[commands/query]] answers those questions from
-the resolved model, for a person or an AI agent, without reading the
-`.sysml` files. Each step below names the command that prints it.
+A SysML v2 model can describe the structure of a system: its parts, what
+each is for, where its files are, what it depends on, and which
+requirements it meets. The query command answers those questions from the
+resolved model, for a person or an AI agent, without reading the .sysml
+files (every verb: [[commands/query]]). Start by learning the names:
 
-1. **Discover the names.** `list --kind "part def"` lists the
-   definitions ([[#discover]]), and `find --name <text>` searches by
-   name ([[#find]]). Both show the qualified names to use next.
-2. **Describe an element.** `describe -e <name>` ([[#describe]])
-   prints its kind, supertypes, `doc` text, children, and one
-   `Metadata <def>.<attribute>: <value>` line per attribute of the
-   metadata applied to it, such as the files that implement it.
-3. **Follow the dependencies.** `dependencies` ([[#dependencies]])
-   lists, as prose, what the element uses and what uses it, including
-   explicit `dependency A to B;` statements. `uses` and `used-by`
-   give the two halves as tables, and `impact` ([[#impact]]) everything
-   a change can reach.
-4. **Trace the requirements.** `requirements` ([[#requirements]])
-   lists the satisfy, verify, and allocate links.
+```shell
+{{tool}} query list --kind "part def" vehicle.sysml
+```
 
-**Names.** Pass the qualified name that `list` or `find` shows. A name
-reached through a `public import`, such as `System::Unit` for a unit
-declared in `System_Unit`, works too; the report then shows the
-declared name and a `Looked up as:` line.
+1. Discover the names. `list --kind "part def"` lists the definitions, and
+   `find --name TEXT` searches by name (example: [[#find]]). Both show the
+   qualified names to use next.
+2. Describe an element. `describe -e NAME` prints its kind, supertypes,
+   doc text, children, and one `Metadata DEF.ATTRIBUTE: VALUE` line per
+   attribute of the metadata applied to it, such as the files that
+   implement it (example: [[#describe]]).
+3. Follow the dependencies. dependencies lists, as prose, what the element
+   uses and what uses it, including explicit `dependency A to B;`
+   statements (example: [[#dependencies]]). uses and used-by give the two
+   halves as tables, and impact everything a change can reach (example:
+   [[#impact]]).
+4. Trace the requirements. requirements lists the satisfy, verify, and
+   allocate links (example: [[#requirements]]).
 
-**Files.** Load every file of the model in each command, with one
-quoted pattern such as `'docs/sysml2/**/*.sysml'`, since the files
-refer to each other; [[#repo-glob]] shows it for a repository with the
-tool in its manifest. See [[workspaces]] for patterns and quotes.
+## Names
 
-**Machine output.** `--format json` gives the same result as JSON for a
-script or an agent ([[#json]]); `--output <file>` writes it to a file.
+Pass the qualified name that list or find shows. A name reached through a
+`public import`, such as `System::Unit` for a unit declared in
+`System_Unit`, works too; the report then shows the declared name and a
+`Looked up as:` line.
+
+## Files
+
+Load every file of the model in each command, with one quoted pattern,
+since the files refer to each other. In a repository with the tool in its
+manifest:
+
+```shell
+dotnet {{tool}} query list --kind "part def" 'docs/sysml2/**/*.sysml'
+```
+
+Patterns and quotes are described in the workspaces topic (more in
+[[workspaces]]).
+
+## Machine output
+
+`--format json` gives the same result as JSON for a script or an agent
+(example: [[#json]]); `--output FILE` writes it to a file.

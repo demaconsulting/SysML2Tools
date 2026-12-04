@@ -180,5 +180,6 @@ sections:
           - SysML2Tools-Tool-HelpCommand-CommandCards
           - SysML2Tools-Tool-HelpCommand-ValidCards
           - SysML2Tools-Tool-HelpCommand-LineWidth
+          - SysML2Tools-Tool-HelpCommand-TerminalWidth
         tests:
           - CliSubsystem_HelpCommand_TopicRequested_PrintsTopic

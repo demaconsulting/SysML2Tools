@@ -36,41 +36,45 @@ examples:
     exit: 1
     expect: "error: view 'Nope' not found"
 ---
-`render` loads the files as one workspace and writes one diagram per
-view:
+render loads the files as one workspace and writes one diagram per view,
+named after the view, such as VehicleView.svg:
 
-```text
-{{tool}} render [options] <files...>
+```shell
+{{tool}} render vehicle.sysml --output out
 ```
 
-| Option | Meaning |
-| --- | --- |
-| `--output <dir>` | Folder for the diagrams; default the current folder. |
-| `--format <format>` | `svg` (default) or `png`. |
-| `--view <name>` | Render only the named view. |
-| `--auto` | Draw the main part def when the model declares no view. |
-| `--view-type <kind>` | The kind of a view made on demand; see [[views]]. |
-| `--view-target <name>` | The element that view draws. |
-| `--filter <expr>` | Narrow that view to the elements that match. |
-| `--walk-depth <n>` | Limit the nesting depth that is drawn. |
-| `--strict-unresolved` | Report unresolved references as errors. |
+It prints `Writing PATH` for each file and then `Rendered N view(s).`
+(example: [[#svg]]). The folder is created when it is missing, and existing
+files are replaced.
 
-**Output.** Each diagram is named after its view, such as
-`VehicleView.svg`, as the command that [[#svg]] prints shows. The
-tool prints `Writing <path>` for each file and then
-`Rendered <n> view(s).`. The folder is created when it is missing, and
-existing files are replaced.
+## Options
 
-**Selection.** Without `--view`, every declared view is drawn; with it,
-only that view, and a name that the model lacks is an error that lists
-the views it has ([[#missing-view]]). A model with no view writes
-nothing and prints `No view declarations found in the workspace`,
-unless `--auto` is given. [[views]] explains view kinds, `expose`, and
-the views made on demand with `--view-type` and `--view-target`, and
-notes that an interconnection view leaves out the connections between
-a boundary port and a part inside the element.
+The full form is `{{tool}} render [options] FILE...`.
 
-**Diagnostics.** The problems that [[commands/lint]] reports are
-printed the same way, and the views are still drawn. The command exits
-1 when any is an error: a syntax error, or an unresolved reference with
-`--strict-unresolved` (exit code 1 for models that have any).
+- --output DIR: Folder for the diagrams; default the current folder.
+- --format FORMAT: svg (default) or png.
+- --view NAME: Render only the named view.
+- --auto: Draw the main part def when the model declares no view.
+- --view-type KIND: The kind of a view made on demand (more in [[views]]).
+- --view-target NAME: The element that view draws.
+- --filter EXPR: Narrow that view to the elements that match.
+- --walk-depth N: Limit the nesting depth that is drawn.
+- --strict-unresolved: Report unresolved references as errors.
+
+## Selection
+
+Without --view, every declared view is drawn; with it, only that view, and
+a name that the model lacks is an error that lists the views it has
+(example: [[#missing-view]]). A model with no view writes nothing and
+prints `No view declarations found in the workspace`, unless --auto is
+given. An interconnection view leaves out the connections between a
+boundary port and a part inside the element. View kinds, expose, and the
+views made on demand with --view-type and --view-target have their own
+topic (more in [[views]]).
+
+## Diagnostics
+
+The problems that lint reports are printed the same way (more in
+[[commands/lint]]), and the views are still drawn. The command exits 1
+when any is an error: a syntax error, or an unresolved reference with
+--strict-unresolved (exit code 1 for models that have any).

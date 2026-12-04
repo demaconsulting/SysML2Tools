@@ -41,26 +41,38 @@ examples:
     exit: 1
     expect: 'Unsupported results file format'
 ---
-`--validate` runs a short set of tests of the tool itself in a temporary
-folder: it shows the version and the usage, lints a model, renders
-declared and on-demand views as SVG and PNG, and exports a model, so
-that a regulated project can show that the installed version works on
-its build machine.
+--validate runs a short set of tests of the tool itself in a temporary
+folder: it shows the version and the usage, lints a model, renders declared
+and on-demand views as SVG and PNG, and exports a model, so that a
+regulated project can show that the installed version works on its build
+machine. Run it and keep the results for CI:
 
-**Report.** The output is Markdown. It starts with a heading and a table of
-the tool version, machine name, operating system, .NET runtime, and time
-stamp. Each test prints one line marked `Passed`, or `Failed` with a
-reason, and the report ends with `Total Tests`, `Passed`, and `Failed`
-lines. The exit code is 0 only when every test passes. `--depth` sets the
-level of the first heading, as [[#depth]] shows.
+```shell
+{{tool}} --validate --results validation.trx
+```
 
-**Results files.** `--results <file>` also writes the outcome; the
-extension chooses the format. `.trx` writes a Visual Studio TRX file and
-`.xml` writes JUnit XML, both readable by CI test-report tasks. Any other
-extension is an error after the tests ran ([[#bad-extension]]).
-A missing folder of the file is created.
+## Report
 
-**Evidence.** The tests have stable names, such as
-`TemplateTool_VersionDisplay` and `SysML2Tools_LintSelfTest`, so a
-requirements file can list them as the tests that prove the tool works
-in its environment.
+The output is Markdown. It starts with a heading and a table of the tool
+version, machine name, operating system, .NET runtime, and time stamp.
+Each test prints one line marked `Passed`, or `Failed` with a reason, and
+the report ends with `Total Tests`, `Passed`, and `Failed` lines. The exit
+code is 0 only when every test passes. `--depth N` sets the level of the
+first heading (example: [[#depth]]).
+
+## Results files
+
+`--results FILE` also writes the outcome, in the format that the extension
+chooses. Both formats are readable by CI test-report tasks:
+
+- .trx: A Visual Studio TRX file.
+- .xml: JUnit XML.
+
+Any other extension is an error after the tests ran (example:
+[[#bad-extension]]). A missing folder of the file is created.
+
+## Evidence
+
+The tests have stable names, such as `TemplateTool_VersionDisplay` and
+`SysML2Tools_LintSelfTest`, so a requirements file can list them as the
+tests that prove the tool works in its environment.

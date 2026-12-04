@@ -59,41 +59,30 @@ examples:
     exit: 2
     expect: "Error: Unknown help card 'no-such-topic'."
 ---
-**`warning: Unresolved reference: '<name>'`.** A name does not resolve
-from where it is used, as in the model that [[#broken]] prints: it is
-not declared, it is `private` in another package, or it needs an
-`import` in the package that uses it. Declare or import it, or qualify
-it. The command still succeeds ([[#warning]]); `--strict-unresolved`
-makes it an error and exit code 1 ([[#strict]]).
+Find the message you see, then apply the fix after it.
 
-**`error: mismatched input ...`.** A syntax error. The line and column
-show where the parser stopped; the command exits 1.
+- `warning: Unresolved reference: 'NAME'`: A name does not resolve from where it is used: it is not declared, it is
+  `private` in another package, or it needs an `import` in the package that uses it. Declare or import it, or qualify
+  it. The command still succeeds; --strict-unresolved makes it an error and exit code 1 (examples: [[#warning]],
+  [[#strict]]).
+- `error: mismatched input ...`: A syntax error. The line and column show where the parser stopped; the command
+  exits 1.
+- `no files matched the given pattern(s).`: Check the folder you run from, quote each pattern, and use `**` for
+  subfolders; a path must name a .sysml or .kerml file (more in [[workspaces]]).
+- `--element (-e) is required for this verb.`: Every query verb except list and find needs `-e NAME` (example:
+  [[#missing-element]]).
+- `element 'NAME' not found in the workspace.`: Use the qualified name that `query find --name TEXT` shows, and load
+  every file of the model (example: [[#unknown-element]]).
+- `Error: Unsupported argument '...'`: An option that the command does not take, or a misspelled one; it exits 1 and
+  is printed even with --silent. `{{tool}} COMMAND --help` lists the options of a command.
+- `No view declarations found in the workspace`: The model declares no view. Add one, or use --auto or --view-type
+  (more in [[views]]).
+- `declares a filter expression that could not be evaluated`: The view is drawn unfiltered. Qualify the metadata
+  name, as in `@Vehicle::SoftwareInfo`, or write the filter as `not (@T)`.
+- `Error: Unknown help card 'NAME'.`: `{{tool}} help TOPIC` exits 2 and lists the topics (example:
+  [[#unknown-topic]]). `{{tool}} help` lists them with their summaries, and `--search WORDS` finds a topic.
 
-**`no files matched the given pattern(s).`** Check the folder you run
-from, quote each pattern, and use `**` for subfolders; a path must name
-a `.sysml` or `.kerml` file. See [[workspaces]].
+## The tool does not start
 
-**`--element (-e) is required for this verb.`** Every query verb except
-`list` and `find` needs `-e <name>` ([[#missing-element]]).
-
-**`element '<name>' not found in the workspace.`** Use the qualified
-name that `query find --name <text>` shows, and load every file of the
-model ([[#unknown-element]]).
-
-**`Error: Unsupported argument '...'`.** An option that the command does
-not take, or a misspelled one; it exits 1 and is printed even with
-`--silent`. `{{tool}} <command> --help` lists the options of a command.
-
-**`No view declarations found in the workspace`.** The model declares
-no `view`. Add one, or use `--auto` or `--view-type`; see [[views]].
-
-**`declares a filter expression that could not be evaluated`.** The view
-is drawn unfiltered. Qualify the metadata name, as in
-`@Vehicle::SoftwareInfo`, or write the filter as `not (@T)`.
-
-**Unknown help topic.** `{{tool}} help <topic>` exits 2 and lists
-the topics ([[#unknown-topic]]). `{{tool}} help` lists them with
-their summaries, and `--search <words>` finds a topic.
-
-**The tool does not start.** It needs the .NET 10 runtime; a machine
-with only a newer .NET needs the .NET 10 runtime too.
+It needs the .NET 10 runtime; a machine with only a newer .NET needs the
+.NET 10 runtime too.

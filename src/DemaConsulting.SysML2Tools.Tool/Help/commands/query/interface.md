@@ -14,15 +14,13 @@ examples:
     content: '{{tool}} query interface -e Vehicle::Engine vehicle.sysml'
     expect: '| Vehicle::Engine::fuelIn | port | FuelPort |'
 ---
-`interface` lists the ports and the other typed features of one
-element:
+interface lists the ports and the other typed features of one element:
 
-```text
-{{tool}} query interface --element <name> [options] <files...>
+```shell
+{{tool}} query interface -e Vehicle::Engine vehicle.sysml
 ```
 
-The Markdown report has a `**Ports & Typed Features**` table; `Kind`
-is the feature keyword, such as `port`, `part`, or `attribute`, and
-`Detail` the type with its multiplicity; see the command that
-[[#run]] prints.
-The options of [[commands/query]] apply.
+The Markdown report has a `**Ports & Typed Features**` table; Kind is the
+feature keyword, such as `port`, `part`, or `attribute`, and Detail the
+type with its multiplicity (example: [[#run]]). The common options of
+query apply (more in [[commands/query]]).

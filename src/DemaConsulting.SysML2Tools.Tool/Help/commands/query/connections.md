@@ -15,16 +15,15 @@ examples:
     content: '{{tool}} query connections -e Vehicle::Car::engine vehicle.sysml'
     expect: '| Vehicle::Car::tank::fuelOut | connection | B |'
 ---
-`connections` lists the connectors that end at an element or at a
-feature inside it, including ends written as dotted feature chains:
+connections lists the connectors that end at an element or at a feature
+inside it, including ends written as dotted feature chains:
 
-```text
-{{tool}} query connections --element <name> [options] <files...>
+```shell
+{{tool}} query connections -e Vehicle::Car::engine vehicle.sysml
 ```
 
-Each row of the `**Connection Endpoints**` table is the other end of
-one connector. `Kind` is the connector keyword, such as `connection`,
-`connect`, or `bind`, and `Detail` is `A` when the element is at the
-first end and `B` when it is at the second; see the command that
-[[#run]] prints.
-The options of [[commands/query]] apply.
+Each row of the `**Connection Endpoints**` table is the other end of one
+connector. Kind is the connector keyword, such as `connection`, `connect`,
+or `bind`, and Detail is `A` when the element is at the first end and `B`
+when it is at the second (example: [[#run]]). The common options of query
+apply (more in [[commands/query]]).
