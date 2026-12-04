@@ -20,15 +20,16 @@ examples:
     content: '{{tool}} query hierarchy -e Vehicle::Machine --direction down vehicle.sysml'
     expect: '| Vehicle::Car | subtype | depth 1 |'
 ---
-`hierarchy` walks the specialization tree of one element:
+hierarchy walks the specialization tree of one element:
 
-```text
-{{tool}} query hierarchy --element <name> [options] <files...>
+```shell
+{{tool}} query hierarchy -e Vehicle::Car vehicle.sysml
 ```
 
-`--direction up` follows the supertypes, `down` the subtypes, and
-`both` (the default) does both. The Markdown report has a
-`**Related Types**` table; `Kind` is `supertype` or `subtype` and
-`Detail` the distance. See the command that [[#run]] prints,
-and for the subtypes alone, the command that [[#down]] prints.
-The options of [[commands/query]] apply.
+- --direction up: Follow the supertypes.
+- --direction down: Follow the subtypes (example: [[#down]]).
+- --direction both: Do both; the default.
+
+The Markdown report has a `**Related Types**` table; Kind is `supertype`
+or `subtype` and Detail the distance (example: [[#run]]). The common
+options of query apply (more in [[commands/query]]).

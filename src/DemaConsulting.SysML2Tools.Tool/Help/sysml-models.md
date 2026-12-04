@@ -83,30 +83,37 @@ examples:
     content: '{{tool}} query describe -e Vehicle::Car vehicle.sysml'
     expect: '- Metadata SoftwareInfo.owner: drivetrain team'
 ---
-{{tool}} reads the SysML v2 textual notation in `.sysml` files and
-KerML in `.kerml` files, and checks names by the SysML v2 rules. The
-sample that [[#sample]] prints is a complete model; the other cards of
-this help use it as `vehicle.sysml`. It shows the common parts of the
+{{tool}} reads the SysML v2 textual notation in .sysml files and KerML in
+.kerml files, and checks names by the SysML v2 rules. Check a model with
+lint; --strict-unresolved makes every name that does not resolve an error,
+as SysML v2 requires:
+
+```shell
+{{tool}} lint --strict-unresolved vehicle.sysml
+```
+
+## The sample model
+
+The sample is a complete model, and the other cards of this help use it as
+vehicle.sysml (full file: [[#sample]]). It shows the common parts of the
 language:
 
-- a `package` with a `doc` comment, and a `private import` of a
-  standard library package (`ScalarValues`, for `Real` and `String`);
-- a `metadata def` and its use, `@SoftwareInfo { owner = ...; }`, which
-  [[commands/query/describe]] reports as a `Metadata` line;
-- `port def`, `part def`, and their usages, a specialization (`:>`), a
-  typing (`:`), and a multiplicity (`[4]`);
+- a `package` with a `doc` comment, and a `private import` of a standard library package (`ScalarValues`, for `Real`
+  and `String`);
+- a `metadata def` and its use, `@SoftwareInfo { owner = ...; }`, which query describe reports as a `Metadata` line
+  (more in [[commands/query/describe]]);
+- `port def`, `part def`, and their usages, a specialization (`:>`), a typing (`:`), and a multiplicity (`[4]`);
 - a `connection` that `connect`s two ports through feature chains;
 - a `state def` with an entry transition and named transitions;
 - a `requirement def`, a requirement, and `satisfy`;
-- an explicit `dependency`, which `query` reports like a reference;
-- a `view` that `expose`s the package members; see [[views]].
+- an explicit `dependency`, which query reports like a reference;
+- a `view` that `expose`s the package members (more in [[views]]).
 
-The tool also reads items, actions, interfaces, flows, bindings,
-`verify` and `allocate`, aliases, redefinition (`:>>`), `comment`
-elements, and view definitions. Names follow the SysML v2 rules:
-`private` members and imports are not visible from other packages, and
-an import applies to the package that declares it.
+## Other elements and names
 
-Check a model with `lint` ([[#lint-sample]]); `--strict-unresolved`
-makes every name that does not resolve an error, as SysML v2 requires.
-See [[workspaces]] for how the files of a model are loaded together.
+The tool also reads items, actions, interfaces, flows, bindings, `verify`
+and `allocate`, aliases, redefinition (`:>>`), `comment` elements, and view
+definitions. Names follow the SysML v2 rules: `private` members and imports
+are not visible from other packages, and an import applies to the package
+that declares it. The files of a model are loaded together (more in
+[[workspaces]]).

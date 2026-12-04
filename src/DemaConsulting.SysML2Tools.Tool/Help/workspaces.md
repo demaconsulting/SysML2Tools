@@ -33,38 +33,46 @@ examples:
     content: '{{tool}} lint "**/*.sysml" "!out/**"'
     expect: 'Linting 1 file(s)...'
 ---
-A **workspace** is the set of files that one command loads together.
-The SysML v2 standard library is always part of it, so a model can use
-its packages without listing any library file.
+A workspace is the set of files that one command loads together. The SysML
+v2 standard library is always part of it, so a model can use its packages
+without listing any library file. Give the files as paths or quoted
+patterns:
 
-**Patterns.** Give one or more paths or patterns; a relative one starts
-at the current folder. A path must name a `.sysml` or `.kerml` file, and a
-pattern that ends in a bare `*`, as in `"src/**/*"`, keeps only those
-files.
-
-- `*` matches any part of one file or folder name, as in `*.sysml`.
-- `**` matches any number of folders, as in `"**/*.sysml"`
-  ([[#recursive]]).
-- A pattern that starts with `!` removes files that the other patterns
-  matched, as in `"!out/**"` ([[#exclude]]).
-
-Put each pattern in quotes so that the tool, not the shell, expands
-it. Double quotes work the same in bash, PowerShell, and cmd; single
-quotes also work in bash and PowerShell.
-
-**One model.** Every file of the workspace is one model, so a file can
-use the names that another file declares. Each root-level name, such as
-a package, may be declared only once in a workspace: a package cannot
-be split across files. A later declaration of the same name is ignored
-with a warning.
-
-**Diagnostics.** `lint`, `render`, and `query` print each problem as
-one line, in the form that compilers, editors, and CI annotations use:
-
-```text
-path(line,col): severity: message
+```shell
+{{tool}} lint "**/*.sysml" "!out/**"
 ```
 
-`line` and `col` start at 1, and `severity` is `error`, `warning`, or
-`info`. A message that is not tied to a file has no `path(line,col):`
-part. `export` puts the same facts in its JSON; see [[commands]].
+## Patterns
+
+A relative path or pattern starts at the current folder. A path must name
+a .sysml or .kerml file, and a pattern that ends in a bare `*`, as in
+`"src/**/*"`, keeps only those files.
+
+- `*`: Matches any part of one file or folder name, as in `*.sysml`.
+- `**`: Matches any number of folders, as in `"**/*.sysml"` (example: [[#recursive]]).
+- `!`: At the start of a pattern, removes files that the other patterns matched, as in `"!out/**"` (example:
+  [[#exclude]]).
+
+Put each pattern in quotes so that the tool, not the shell, expands it.
+Double quotes work the same in bash, PowerShell, and cmd; single quotes
+also work in bash and PowerShell.
+
+## One model
+
+Every file of the workspace is one model, so a file can use the names that
+another file declares. Each root-level name, such as a package, may be
+declared only once in a workspace: a package cannot be split across files.
+A later declaration of the same name is ignored with a warning.
+
+## Diagnostics
+
+lint, render, and query print each problem as one line, in the form that
+compilers, editors, and CI annotations use:
+
+```text
+PATH(LINE,COL): SEVERITY: MESSAGE
+```
+
+LINE and COL start at 1, and SEVERITY is `error`, `warning`, or `info`. A
+message that is not tied to a file has no `PATH(LINE,COL):` part. export
+puts the same facts in its JSON (more in [[commands/export]]).

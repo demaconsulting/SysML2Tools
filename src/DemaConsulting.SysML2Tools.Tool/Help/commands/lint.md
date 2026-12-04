@@ -36,33 +36,41 @@ examples:
     exit: 1
     expect: 'lint: no files matched the given pattern(s).'
 ---
-`lint` loads the files as one workspace, resolves their references, and
+lint loads the files as one workspace, resolves their references, and
 reports every problem it finds:
 
-```text
-{{tool}} lint [--strict-unresolved] <files...>
+```shell
+{{tool}} lint --strict-unresolved "**/*.sysml"
 ```
 
-It prints `Linting <n> file(s)...`, one line per diagnostic in the form
-`path(line,col): severity: message` (see [[workspaces]]), and then
-`lint: no errors found.` or `lint: <n> error(s) found.`, as the command
-that [[#check]] prints shows.
+It prints `Linting N file(s)...`, one line per diagnostic in the form
+`PATH(LINE,COL): SEVERITY: MESSAGE` (more in [[workspaces]]), and then
+`lint: no errors found.` or `lint: N error(s) found.` (example:
+[[#check]]).
 
-**Errors** are syntax errors and files that cannot be read. With at least
-one error the command exits 1.
+## Errors and warnings
 
-**Warnings** do not change the exit code. They are unresolved
-references, cyclic specialization, a root-level name declared more than
-once (the later declaration is ignored), and the render selectors that
-only {{tool}} knows, such as `render asGeneralDiagram;`, which other
-SysML v2 tools reject.
+Errors are syntax errors and files that cannot be read. With at least one
+error the command exits 1.
 
-**Strict.** `--strict-unresolved` reports unresolved references as
-errors instead of warnings (exit code 1 for models that have any), as in
-the command that [[#strict]] prints. A name declared twice stays a
-warning.
+Warnings do not change the exit code. They are unresolved references,
+cyclic specialization, a root-level name declared more than once (the
+later declaration is ignored), and the render selectors that only {{tool}}
+knows, such as `render asGeneralDiagram;`, which other SysML v2 tools
+reject.
 
-**Files.** Give one or more paths or quoted patterns ([[#glob]]). A
-pattern that matches no file is an error ([[#no-match]]), and so is a
-run with no file at all. Any option other than `--strict-unresolved`
-and the global options is rejected.
+## Options
+
+The full form is `{{tool}} lint [--strict-unresolved] FILE...`.
+
+- --strict-unresolved: Report unresolved references as errors instead of warnings (exit code 1 for models that have
+  any). A name declared twice stays a warning (example: [[#strict]]).
+
+Any option other than --strict-unresolved and the global options is
+rejected.
+
+## Files
+
+Give one or more paths or quoted patterns (example: [[#glob]]). A pattern
+that matches no file is an error (example: [[#no-match]]), and so is a run
+with no file at all.

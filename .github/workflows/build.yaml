@@ -190,18 +190,24 @@ jobs:
           /d:sonar.scanner.scanAll=false
 
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet build
           --no-restore
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
 
       - name: Test
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: pwsh
         run: >
           dotnet test
           --no-build
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version=$env:VERSION
           --coverlet
           --coverlet-output-format opencover
           --report-trx
@@ -223,12 +229,15 @@ jobs:
           sonarscanner
 
       - name: Create Dotnet Tool
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet pack
           --no-build
           --no-restore
           --configuration Release
-          --property:PackageVersion=${{ inputs.version }}
+          --property:PackageVersion="$VERSION"
           --output ./artifacts/packages
 
       - name: Assert Package Contents with FileAssert
@@ -306,11 +315,14 @@ jobs:
       # Downstream projects: Add any additional analysis steps here.
 
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet build
           --no-restore
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
@@ -371,13 +383,36 @@ jobs:
         run: >
           dotnet tool restore
 
+      # The install uses a temporary nuget.config whose only source is the downloaded artifact (<clear/> removes
+      # nuget.org and every other configured feed), so it can only install the package this run built.
+      # On Windows, RUNNER_TEMP and GITHUB_WORKSPACE are Windows paths: they are converted to forward slashes
+      # (cygpath -m) for the NuGet configuration file and source.
+      # textlint:ignore configfile (the 'dotnet tool install' option name)
       - name: Install tool from package
         shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          echo "Installing package version ${{ inputs.version }} from: packages/"
+          TEMP_DIR="${RUNNER_TEMP}"
+          PACKAGES="${GITHUB_WORKSPACE}/packages"
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            TEMP_DIR="$(cygpath -m "${RUNNER_TEMP}")"
+            PACKAGES="$(cygpath -m "${GITHUB_WORKSPACE}/packages")"
+          fi
+          NUGET_CONFIG="${TEMP_DIR}/sysml2tools-nuget.config"
+          cat > "${NUGET_CONFIG}" <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="sysml2tools-artifact" value="${PACKAGES}" />
+            </packageSources>
+          </configuration>
+          EOF
+          echo "Installing package version ${VERSION} from: ${PACKAGES} (only source)"
           dotnet tool install --global \
-            --add-source packages \
-            --version ${{ inputs.version }} \
+            --configfile "${NUGET_CONFIG}" \
+            --version "${VERSION}" \
             DemaConsulting.SysML2Tools.Tool
 
       # === CAPTURE TOOL VERSIONS ===
@@ -484,13 +519,34 @@ jobs:
           name: packages-windows-latest
           path: packages
 
+      # The install uses a temporary nuget.config whose only source is the downloaded artifact (<clear/> removes
+      # nuget.org and every other configured feed), so it can only install the package this run built.
+      # RUNNER_TEMP and GITHUB_WORKSPACE are Windows paths (D:\a\_temp): they are converted to forward slashes
+      # (cygpath -m) for the NuGet configuration file, source, and tool folder. SYSML2TOOLS_EXE keeps that form
+      # because PowerShell, not bash, runs it (lint.ps1 and the render step).
+      # textlint:ignore configfile (the 'dotnet tool install' option name)
       - name: Install the built SysML2Tools
         shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          TOOL_DIR="${RUNNER_TEMP}/sysml2tools-tool"
+          TEMP_DIR="$(cygpath -m "${RUNNER_TEMP}")"
+          PACKAGES="$(cygpath -m "${GITHUB_WORKSPACE}/packages")"
+          TOOL_DIR="${TEMP_DIR}/sysml2tools-tool"
+          NUGET_CONFIG="${TEMP_DIR}/sysml2tools-nuget.config"
+          cat > "${NUGET_CONFIG}" <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="sysml2tools-artifact" value="${PACKAGES}" />
+            </packageSources>
+          </configuration>
+          EOF
+          echo "Installing package version ${VERSION} from: ${PACKAGES} (only source)"
           dotnet tool install --tool-path "${TOOL_DIR}" \
-            --add-source packages \
-            --version ${{ inputs.version }} \
+            --configfile "${NUGET_CONFIG}" \
+            --version "${VERSION}" \
             DemaConsulting.SysML2Tools.Tool
           echo "SYSML2TOOLS_EXE=${TOOL_DIR}/sysml2tools.exe" >> "${GITHUB_ENV}"
 
@@ -560,9 +616,10 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
         run: >
           dotnet buildmark
-          --build-version ${{ inputs.version }}
+          --build-version "$VERSION"
           --report docs/build_notes/generated/build_notes.md
           --depth 1
 
@@ -587,11 +644,13 @@ jobs:
           cat docs/build_notes/generated/versions.md
 
       - name: Generate Build Notes HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/build_notes/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/build_notes/generated/build_notes.html
 
@@ -653,11 +712,12 @@ jobs:
         shell: bash
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
         run: >
           dotnet sonarmark
           --server https://sonarcloud.io
           --project-key demaconsulting_SysML2Tools
-          --branch ${{ github.ref_name }}
+          --branch "$BRANCH"
           --token "$SONAR_TOKEN"
           --report docs/code_quality/generated/sonar-quality.md
           --depth 1
@@ -669,11 +729,13 @@ jobs:
           cat docs/code_quality/generated/sonar-quality.md
 
       - name: Generate Code Quality HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_quality/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_quality/generated/quality.html
 
@@ -730,11 +792,13 @@ jobs:
           cat docs/code_review_report/generated/report.md
 
       - name: Generate Review Plan HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_review_plan/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_review_plan/generated/plan.html
 
@@ -746,11 +810,13 @@ jobs:
           "docs/generated/SysML2Tools Review Plan.pdf"
 
       - name: Generate Review Report HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_review_report/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_review_report/generated/report.html
 
@@ -786,11 +852,13 @@ jobs:
           'docs/sysml2/views/design-views.sysml'
 
       - name: Generate Design HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/design/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/design/generated/design.html
 
@@ -817,11 +885,13 @@ jobs:
         run: mkdir -p docs/verification/generated
 
       - name: Generate Verification HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/verification/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/verification/generated/verification.html
 
@@ -848,11 +918,13 @@ jobs:
         run: mkdir -p docs/user_guide/generated
 
       - name: Generate User Guide HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/user_guide/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/user_guide/generated/user_guide.html
 
@@ -912,11 +984,13 @@ jobs:
           --enforce
 
       - name: Generate Requirements HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/requirements_doc/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/requirements_doc/generated/requirements.html
 
@@ -928,11 +1002,13 @@ jobs:
           "docs/generated/SysML2Tools Requirements.pdf"
 
       - name: Generate Trace Matrix HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/requirements_report/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/requirements_report/generated/trace_matrix.html
 

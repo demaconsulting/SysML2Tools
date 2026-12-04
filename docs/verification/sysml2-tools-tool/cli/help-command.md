@@ -19,6 +19,7 @@ N/A - standard test environment.
   command and query verb that the tool accepts.
 - The shipped catalog passes validation with warnings treated as errors.
 - Every card prints in lines of at most 120 characters.
+- Every card printed at width 80 has no prose line (outside fenced code) longer than 80 characters.
 
 #### Test Scenarios
 
@@ -52,3 +53,8 @@ every command example parses as a command line of the tool. This scenario is tes
 printed with its links and tokens expanded and a fixed, long prerelease version in place of the
 build's version; each exits with code 0 and has no line longer than 120 characters. This scenario
 is tested by `HelpCommand_TryRun_EveryCard_FitsMaximumLineWidth`.
+
+**HelpCommand_TryRun_EveryCardAtTerminalWidth_ProseFitsTerminalWidth**: Every card of the shipped
+catalog is printed in text format with `--width 80` and the same fixed version; each exits with
+code 0 and has no line outside a fenced code block longer than 80 characters. This scenario is
+tested by `HelpCommand_TryRun_EveryCardAtTerminalWidth_ProseFitsTerminalWidth`.

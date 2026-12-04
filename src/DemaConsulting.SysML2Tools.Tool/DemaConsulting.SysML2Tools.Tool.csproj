@@ -49,7 +49,7 @@
 
   <!-- Runtime Dependencies -->
   <ItemGroup>
-    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.4" />
+    <PackageReference Include="DemaConsulting.HelpCards" Version="0.1.0-beta.5" />
     <PackageReference Include="DemaConsulting.TestResults" Version="1.10.0" />
   </ItemGroup>
 

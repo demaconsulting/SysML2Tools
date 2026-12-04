@@ -68,42 +68,73 @@ examples:
     language: shell
     description: Print a help topic, here the card of the lint command.
     content: '{{tool}} help lint'
-    expect: '{{tool}} lint [--strict-unresolved] <files...>'
+    expect: '# lint command'
 ---
-{{tool}} {{version}} is a .NET tool.
-It reads the SysML v2 files that you name, and writes only where you
-ask: `render` writes diagrams (to the current folder by default),
-and `--output`, `--log`, and `--results` name the other files it
-writes, creating their folders. `--validate` uses a temporary folder.
+{{tool}} lints SysML v2 models, renders their views as diagrams, answers
+questions about them, and exports them as JSON. It reads the SysML v2 files
+that you name and writes only where you ask: render writes diagrams (to the
+current folder by default), and --output, --log, and --results name the
+other files it writes, creating their folders. --validate uses a temporary
+folder.
 
-1. **Install it.** The tool needs the .NET 10 SDK. It runs only on
-   .NET 10, not on a later major version alone. For a repository or CI,
-   install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In GitHub Actions, copy the steps that
-   [[#ci-steps]] prints. They set up .NET 10 with
-   `actions/setup-dotnet`, run `dotnet tool restore`, and then run
-   `dotnet {{tool}}` to lint the model and render its views. For one
-   machine, install it globally and run it as `{{tool}}`:
+1. Install it in your repository as a local tool. It needs the .NET 10 SDK
+   and runs only on .NET 10, not on a later major version alone. A local
+   tool runs as `dotnet {{tool}}`, as in every command below:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.SysML2Tools.Tool
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.SysML2Tools.Tool
    ```
 
-2. **Check it.** The command that [[#version]] prints shows the version.
-   The command from [[#validate]] runs the built-in self-tests and
-   exits 0 when all pass; see [[self-validation]].
-3. **Lint a model.** Save the sample model as `vehicle.sysml`; the
-   command that [[sysml-models#sample]] prints shows it.
-   The command from [[#lint]] checks it and prints
-   `lint: no errors found.`; see [[commands]] for every command.
-4. **Render its views.** The command from [[#render]] writes
-   `out/VehicleView.svg`; see [[views]].
-5. **Ask about it.** [[model-queries]] shows how to find elements and
-   follow their dependencies and requirements.
+2. Check it. The first command prints the version, and the second runs the
+   built-in self-tests and exits 0 when all pass (more in
+   [[self-validation]]):
 
-Print any help topic with `{{tool}} help <topic>`, and the card of a
-command with `{{tool}} help <command>`, as in the command that
-[[#topic]] prints. Add `--search <words>` to find a topic, and
-`--json` to get any help answer as JSON.
+   ```shell
+   dotnet {{tool}} --version
+   dotnet {{tool}} --validate
+   ```
+
+3. Save the sample model as vehicle.sysml (full file:
+   [[sysml-models#sample]]), then lint it. It prints
+   `lint: no errors found.` (every command: [[commands]]):
+
+   ```shell
+   dotnet {{tool}} lint vehicle.sysml
+   ```
+
+4. Render its views. This writes out/VehicleView.svg (more in [[views]]):
+
+   ```shell
+   dotnet {{tool}} render vehicle.sysml --output out
+   ```
+
+5. Ask about it: find elements and follow their dependencies and
+   requirements (more in [[model-queries]]).
+
+The other topics write commands as `{{tool}} ...`, the global form; with a
+local tool, start them with `dotnet {{tool}}`.
+
+## Help topics
+
+Print any help topic with `{{tool}} help TOPIC`, and the card of a command
+with `{{tool}} help COMMAND`, such as `{{tool}} help lint`. Add
+`--search WORDS` to find a topic, and `--json` to get any help answer as
+JSON.
+
+## Install details
+
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already
+exists, and commit that file. In GitHub Actions, set up .NET 10 with
+actions/setup-dotnet, run `dotnet tool restore`, and then run
+`dotnet {{tool}}` to lint the model and render its views (full steps:
+[[#ci-steps]]).
+
+For one machine, install it globally and run it as {{tool}}, without the
+`dotnet` prefix:
+
+```shell
+dotnet tool install -g DemaConsulting.SysML2Tools.Tool
+```
+
+This help describes {{tool}} {{version}}.

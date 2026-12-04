@@ -15,23 +15,20 @@ examples:
     content: '{{tool}} query dependencies -e Vehicle::Garage vehicle.sysml'
     expect: '- Depends on **Car** (dependency)'
 ---
-`dependencies` combines [[commands/query/uses]] and
-[[commands/query/used-by]] into one section of prose:
+dependencies combines uses and used-by into one section of prose (more in
+[[commands/query/uses]] and [[commands/query/used-by]]):
 
-```text
-{{tool}} query dependencies --element <name> [options] <files...>
+```shell
+{{tool}} query dependencies -e Vehicle::Garage vehicle.sysml
 ```
 
 The Markdown report has no table. It lists the outgoing references as
-`- Depends on **Name** (kind)` and the incoming ones as
-`- Used by **Name** (kind)`, with the common prefix of the qualified
-names removed; see the command that [[#run]] prints.
-Explicit
-`dependency` statements appear with the kind `dependency`; imports
-do not appear in either direction.
+`- Depends on **NAME** (KIND)` and the incoming ones as
+`- Used by **NAME** (KIND)`, with the common prefix of the qualified names
+removed (example: [[#run]]). Explicit dependency statements appear with the
+kind `dependency`; imports do not appear in either direction.
 
-The JSON entries keep the full qualified names, list the outgoing
-entries first, and add `Direction`: 0 for outgoing, 1 for incoming.
-`--walk-depth` is accepted but ignored, because only direct references
-are reported.
-The options of [[commands/query]] apply.
+The JSON entries keep the full qualified names, list the outgoing entries
+first, and add `Direction`: 0 for outgoing, 1 for incoming. --walk-depth is
+accepted but ignored, because only direct references are reported. The
+common options of query apply (more in [[commands/query]]).

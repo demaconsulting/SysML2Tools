@@ -15,26 +15,25 @@ examples:
     content: '{{tool}} query uses -e Vehicle::Car vehicle.sysml'
     expect: '| Vehicle::Machine | supertype | part def |'
 ---
-`uses` follows the outgoing references of one element:
+uses follows the outgoing references of one element:
 
-```text
-{{tool}} query uses --element <name> [options] <files...>
+```shell
+{{tool}} query uses -e Vehicle::Car vehicle.sysml
 ```
 
-It answers "what does this element depend on?" with the elements that
-the element references directly: its supertypes, the types of its
-features, the requirements it satisfies, and the targets of explicit
-`dependency` statements. The command that [[#run]] prints shows a
-supertype and a satisfied requirement.
+It answers "what does this element depend on?" with the elements that the
+element references directly: its supertypes, the types of its features,
+the requirements it satisfies, and the targets of explicit dependency
+statements. For Car, they are a supertype and a satisfied requirement
+(example: [[#run]]).
 
 Imports are not reported: a package that imports another, such as
-`import Lib::*;`, lists no `import` entry, and the imported elements
-list no user for it, here or in [[commands/query/used-by]] and
-[[commands/query/dependencies]]. The types of features are reported
-on the features, not on their owner: `part engine : Engine;` in `Car`
-is a `typing` entry of `Car::engine`.
+`import Lib::*;`, lists no `import` entry, and the imported elements list
+no user for it, here or in used-by and dependencies. The types of features
+are reported on the features, not on their owner: `part engine : Engine;`
+in Car is a `typing` entry of `Car::engine`.
 
-The Markdown report has a `**Uses**` table; `Kind` is the kind of the
-reference, such as `supertype`, `typing`, or `dependency`, and `Detail`
-the kind of the element used.
-The options of [[commands/query]] apply.
+The Markdown report has a `**Uses**` table; Kind is the kind of the
+reference, such as `supertype`, `typing`, or `dependency`, and Detail the
+kind of the element used. The common options of query apply (more in
+[[commands/query]]).

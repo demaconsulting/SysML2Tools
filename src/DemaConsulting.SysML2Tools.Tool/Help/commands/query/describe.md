@@ -25,20 +25,20 @@ examples:
     content: '{{tool}} query describe -e Vehicle::Car --format json vehicle.sysml'
     expect: '"Metadata SoftwareInfo.owner: drivetrain team"'
 ---
-`describe` gives a fact sheet of one element:
+describe gives a fact sheet of one element:
 
-```text
-{{tool}} query describe --element <name> [options] <files...>
+```shell
+{{tool}} query describe -e Vehicle::Car vehicle.sysml
 ```
 
-The summary bullets name the kind, the qualified name, the supertypes,
-the type, the `doc` text, and one `Metadata <def>.<attribute>: <value>`
-line for each attribute of the metadata applied to it; see the
-command that [[#run]] prints. A `**Children**` table lists the
-members that the element owns, or `_No children._`.
+The summary bullets name the kind, the qualified name, the supertypes, the
+type, the `doc` text, and one `Metadata DEF.ATTRIBUTE: VALUE` line for each
+attribute of the metadata applied to it (example: [[#run]]). A
+`**Children**` table lists the members that the element owns, or
+`_No children._`.
 
-When the name was found through a `public import` or an alias rather
-than where it is declared, the report adds a `Looked up as: <name>`
-bullet and shows the declared name. `--format json` puts the bullets
-in `Summary`, as in the command that [[#json]] prints.
-The options of [[commands/query]] apply.
+When the name was found through a `public import` or an alias rather than
+where it is declared, the report adds a `Looked up as: NAME` bullet and
+shows the declared name. `--format json` puts the bullets in `Summary`
+(example: [[#json]]). The common options of query apply (more in
+[[commands/query]]).
