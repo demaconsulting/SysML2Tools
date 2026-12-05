@@ -1309,13 +1309,10 @@ public sealed class GeneralViewLayoutStrategyTests
         var result = new List<LayoutBox>();
         void Walk(IReadOnlyList<LayoutNode> ns)
         {
-            foreach (var n in ns)
+            foreach (var box in ns.OfType<LayoutBox>())
             {
-                if (n is LayoutBox box)
-                {
-                    result.Add(box);
-                    Walk(box.Children);
-                }
+                result.Add(box);
+                Walk(box.Children);
             }
         }
 

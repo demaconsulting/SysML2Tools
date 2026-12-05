@@ -41,8 +41,7 @@ public sealed class AstSerializerTests
         var bytes = AstSerializer.Serialize(table, []);
         var (result, _) = AstDeserializer.Deserialize(bytes);
 
-        Assert.True(result.Symbols.ContainsKey("MyPackage"));
-        var roundTripped = result.Symbols["MyPackage"];
+        var roundTripped = Assert.Contains("MyPackage", result.Symbols);
         Assert.IsType<SysmlPackageNode>(roundTripped);
         Assert.Equal("MyPackage", roundTripped.Name);
         Assert.Equal("MyPackage", roundTripped.QualifiedName);
@@ -66,8 +65,7 @@ public sealed class AstSerializerTests
         var bytes = AstSerializer.Serialize(table, []);
         var (result, _) = AstDeserializer.Deserialize(bytes);
 
-        Assert.True(result.Symbols.ContainsKey("MyDef"));
-        var roundTripped = result.Symbols["MyDef"] as SysmlDefinitionNode;
+        var roundTripped = Assert.Contains("MyDef", result.Symbols) as SysmlDefinitionNode;
         Assert.NotNull(roundTripped);
         Assert.Equal("part def", roundTripped.DefinitionKeyword);
     }
