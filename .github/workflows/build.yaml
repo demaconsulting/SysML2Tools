@@ -694,10 +694,16 @@ jobs:
           --validate
           --results artifacts/sonarmark-self-validation.trx
 
+      # Findings in build outputs (source-generator code under obj/ and anything under bin/) and in the
+      # checked-in generated ANTLR parser (src/DemaConsulting.SysML2Tools.Language/Parser/Antlr/) are not
+      # authored code, so they are excluded from the report.
       - name: Generate CodeQL Quality Report with SarifMark
         run: >
           dotnet sarifmark
           --sarif artifacts/csharp.sarif
+          --exclude "**/obj/**"
+          --exclude "**/bin/**"
+          --exclude "src/DemaConsulting.SysML2Tools.Language/Parser/Antlr/**"
           --report docs/code_quality/generated/codeql-quality.md
           --heading "SysML2 Tools CodeQL Analysis"
           --depth 1

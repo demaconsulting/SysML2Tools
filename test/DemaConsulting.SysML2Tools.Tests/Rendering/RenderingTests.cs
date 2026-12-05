@@ -63,7 +63,8 @@ public sealed class RenderingTests
         // Assert: output is non-empty and starts with the SVG opening tag
         Assert.True(output.Length > 0);
         output.Position = 0;
-        var svgText = new System.IO.StreamReader(output).ReadToEnd();
+        using var reader = new System.IO.StreamReader(output);
+        var svgText = reader.ReadToEnd();
         Assert.Contains("<svg", svgText, StringComparison.Ordinal);
     }
 
