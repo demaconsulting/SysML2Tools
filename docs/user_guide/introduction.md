@@ -349,12 +349,12 @@ A model with an unresolved reference is still rendered and the warnings are repo
 | `--view-type <kind>` | Dynamic view kind (`general`/`interconnection`/`state`/`action`/`sequence`/`grid`/`browser`) |
 | `--view-target <name>` | Qualified name of the dynamic view's target element; requires `--view-type` |
 | `--filter <expr>` | Bracket-filter expression narrowing a dynamic view's rendered scope (requires `--view-type`) |
-| `--walk-depth <#>` | Limit rendered nesting depth; truncated parts show `…` (see [Depth Limiting](#depth-limiting)) |
+| `--walk-depth <#>` | Limit rendered nesting depth; truncated parts show `…` (see *Depth Limiting*) |
 | `--strict-unresolved` | Report unresolved references as errors instead of warnings (exit code 1 when present) |
 
 `--view-type` and `--view-target` must be specified together, and are mutually exclusive with
 `--view`/`--auto`; `--filter` is only valid alongside `--view-type`/`--view-target` (see
-[Dynamic (Ad-Hoc) Views](#dynamic-ad-hoc-views)).
+*Dynamic (Ad-Hoc) Views* below).
 
 ## View Selection
 
@@ -1464,7 +1464,7 @@ sysml2tools [-v|--version] [-?|-h|--help] [--silent]
 sysml2tools help [topic]
 ```
 
-`<verb>` is `lint`, `render`, `export`, or `query <query-verb>` (see [Verb Reference](#verb-reference)).
+`<verb>` is `lint`, `render`, `export`, or `query <query-verb>` (see *Verb Reference* under *Querying*).
 `--strict-unresolved` is accepted by `lint`, `render`, `query`, and `export`.
 
 The following global options are accepted before the verb:
