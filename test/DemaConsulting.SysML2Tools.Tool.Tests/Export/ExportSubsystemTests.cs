@@ -489,7 +489,7 @@ public class ExportSubsystemTests
 
         var jsonlRaw = jsonl.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(line => line.StartsWith('{'))
-            .Select(line => System.Text.Json.JsonDocument.Parse(line).RootElement)
+            .Select(line => System.Text.Json.JsonElement.Parse(line))
             .Where(e => e.GetProperty("Kind").GetString() == "edge" && IsImportOrExpose(e.GetProperty("EdgeKind").GetInt32()))
             .Select(e => e.GetProperty("RawReference").GetString())
             .Order(StringComparer.Ordinal)
