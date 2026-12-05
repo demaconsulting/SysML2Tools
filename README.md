@@ -40,8 +40,8 @@ SysML2Tools provides:
 - 📦 **Model Export**: `export` dumps the resolved model as JSON or JSON Lines
 - 🤖 **AI Agent Friendly**: Markdown and JSON output lets agents fix and question a model
 - 💡 **Built-in Help**: `sysml2tools help` serves help cards with runnable examples and search
-- 🎨 **Same PNG Everywhere**: Pixel-identical PNGs on Windows, Linux, and macOS
-- 🧩 **Embeddable Libraries**: Use the parser, semantic model, or layout engine on .NET 8 to 11
+- 🎨 **Same PNG Everywhere**: Pixel-identical PNGs on every operating system
+- 🧩 **Embeddable Libraries**: Use the parser, semantic model, or layout engine from your own .NET code
 - 📖 **API Reference Included**: Each package ships a Markdown API reference in its `api/` folder
 - ✅ **Self-Validation**: Built-in tests with TRX and JUnit results for tool qualification
 - 🛡️ **Continuous Compliance**: CI generates evidence using [Continuous Compliance][link-continuous-compliance]
@@ -55,9 +55,9 @@ running the tool requires the .NET 10 runtime):
 dotnet tool install -g DemaConsulting.SysML2Tools.Tool
 ```
 
-To use the parser, semantic model, and layout engine from your own code, add the library instead. `Core` pulls in
-`DemaConsulting.SysML2Tools.Language` (parser and semantic model) and `DemaConsulting.SysML2Tools.Stdlib` (the
-pre-compiled standard library):
+To use the parser, semantic model, and layout engine from your own code, add the library instead (requires .NET 8
+or later). `Core` pulls in `DemaConsulting.SysML2Tools.Language` (parser and semantic model) and
+`DemaConsulting.SysML2Tools.Stdlib` (the pre-compiled standard library):
 
 ```bash
 dotnet add package DemaConsulting.SysML2Tools.Core
