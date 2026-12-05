@@ -365,7 +365,7 @@ internal sealed class InterconnectionViewLayoutStrategy : ILayoutStrategy
         string keyword;
         string label;
         var shape = BoxShape.Rectangle;
-        BoxAppearance? appearance = null;
+        BoxAppearance? appearance;
         if (root is SysmlFeatureNode usage)
         {
             keyword = GeneralViewLayoutStrategy.UsageKeyword(usage);

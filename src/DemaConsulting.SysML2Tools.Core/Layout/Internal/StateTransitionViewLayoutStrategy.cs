@@ -679,7 +679,7 @@ internal sealed class StateTransitionViewLayoutStrategy : ILayoutStrategy
 
             if (LastSegment(transition.Target) is { } t)
             {
-                if (t == DoneName && !index.ContainsKey(DoneName))
+                if (t == DoneName)
                 {
                     AddFinal();
                 }
