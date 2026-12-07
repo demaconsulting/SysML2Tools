@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.Globalization;
+using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Integration;
 using DemaConsulting.HelpCards.Testing;
@@ -63,12 +64,39 @@ public class HelpCommandTests
         // Act: run the help verb
         var answered = command.TryRun(["help"], out var exitCode);
 
-        // Assert: the command answered, succeeded, and listed every root topic with its command
+        // Assert: the command answered, succeeded, and listed every root topic as a row of the index
         Assert.True(answered);
         Assert.Equal(0, exitCode);
-        foreach (var topic in HelpCommand.RootCardIds)
+        AssertIndexListsRootTopics(output.ToString());
+    }
+
+    /// <summary>
+    ///     Asserts that the root topic index in the help output has the "Help topics (&lt;tool&gt; help
+    ///     &lt;topic&gt;):" header, and that every root topic id starts a row of that index: the id, at least two
+    ///     horizontal spaces, then the start of its description. Only the index section (the text from the header to
+    ///     the next blank line) is searched, because the preamble, the usage text, and the card content also mention
+    ///     topic ids.
+    /// </summary>
+    /// <param name="output">The text that the help command printed.</param>
+    internal static void AssertIndexListsRootTopics(string output)
+    {
+        // Split on line feeds after normalizing line endings, so that a row boundary is never a carriage return
+        var lines = output.ReplaceLineEndings("\n").Split('\n');
+        var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+        var headerIndex = Array.FindIndex(lines, line => line.TrimEnd() == header);
+        Assert.True(headerIndex >= 0, $"The index header '{header}' is missing from:\n{output}");
+
+        // The index section runs from the line after the header to the next blank line
+        var indexSection = string.Join(
+            "\n",
+            lines.Skip(headerIndex + 1).TakeWhile(line => line.Trim().Length > 0));
+
+        // Every root topic id starts a row: horizontal whitespace only, so that a match cannot span lines
+        foreach (var id in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output.ToString());
+            Assert.True(
+                Regex.IsMatch(indexSection, $"(?m)^[ \\t]*{Regex.Escape(id)}[ \\t]{{2,}}\\S"),
+                $"The topic '{id}' is not a row of the index:\n{indexSection}");
         }
     }
 

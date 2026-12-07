@@ -35,10 +35,10 @@ from `["--help"]`; the output contains "Usage:", "Options:", "--version", "--hel
 `sysml2tools help [topic]` usage line, ends with the pointer to the help command, and exit code
 is 0. This scenario is tested by `Program_Run_WithHelpFlag_DisplaysUsageInformation`.
 
-**Program_Main_WithHelpVerb_PrintsHelpIndex**: `Program.Main` is invoked with `["help"]`, which
-is not an option; the captured console output contains the help topic index and no banner, and
-the exit code is 0, confirming the help command is answered before the options are parsed. This
-scenario is tested by `Program_Main_WithHelpVerb_PrintsHelpIndex`.
+**Program_Main_WithHelpVerb_PrintsHelpIndex**: `Program.Main` is invoked with `["help"]`, which is not an option; the
+captured console output has the `Help topics (sysml2tools help <topic>):` header, a row for every root topic in the
+index, and no banner, and the exit code is 0, confirming the help command is answered before the options are parsed.
+This scenario is tested by `Program_Main_WithHelpVerb_PrintsHelpIndex`.
 
 **Program_Run_WithValidateFlag_RunsValidation**: `Program.Run` is called with a context from
 `["--validate"]`; the output contains "Total Tests:" and exit code is 0, confirming the

@@ -125,9 +125,9 @@ flag is combined with `--results <path>.bad` (unsupported extension); the tool e
 non-zero code and no file is created at the specified path. This scenario is tested by
 `SysML2Tools_ValidateWithBadExtension_ExtensionInvalid_ReturnsNonZero`.
 
-**SysML2Tools_HelpTopics_HelpVerb_ListsTopics**: The `help` command is passed as the sole
-argument; the combined output lists every root topic with its command, contains no banner, and
-the tool exits with code 0. This scenario is tested by
+**SysML2Tools_HelpTopics_HelpVerb_ListsTopics**: The `help` command is passed as the sole argument; the combined output
+has the `Help topics (sysml2tools help <topic>):` header and lists every root topic as a row of the index (the topic id,
+then its description), contains no banner, and the tool exits with code 0. This scenario is tested by
 `SysML2Tools_HelpTopics_HelpVerb_ListsTopics`.
 
 **SysML2Tools_HelpTopics_UnknownTopic_ReturnsUsageError**: The arguments `help no-such-topic`

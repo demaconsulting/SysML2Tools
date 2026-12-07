@@ -72,6 +72,7 @@ jobs:
           artifacts: artifacts/*
           bodyFile: artifacts/build_notes.md
           generateReleaseNotes: false
+          prerelease: ${{ contains(inputs.version, '-') }}
 
   # Publishes the NuGet packages (the Core, Language, and Stdlib libraries and
   # the Tool) using Trusted Publishing. This is the only job granted

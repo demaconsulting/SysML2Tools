@@ -24,6 +24,5 @@ The Core library references `DemaConsulting.Rendering.Layout`: the layout strate
 build a layout graph, run the layered layout algorithm, and return a `LayoutTree`, and `LayoutWarnings`
 attaches layout-quality warnings to it. `DiagramRenderer` hands each tree to the renderer it is given. The
 Tool references `DemaConsulting.Rendering.Svg` and `DemaConsulting.Rendering.CanvasNet`, and `RenderCommand`
-selects the SVG or PNG renderer from the `--format` option. The packages are pre-releases, so their exact
-versions are pinned in the project files; upgrading them requires re-running the layout and rendering tests
-and a review of this design.
+selects the SVG or PNG renderer from the `--format` option. Upgrading the packages requires re-running the
+layout and rendering tests and a review of this design.
