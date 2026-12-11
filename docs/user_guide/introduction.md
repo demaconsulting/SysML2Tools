@@ -68,7 +68,7 @@ SysML2Tools operates on a **workspace** — a set of `.sysml` files loaded toget
 standard library (`stdlib`) is always implicitly included. You specify workspace files as
 glob patterns on the command line. Each root-level name (a package, a definition, ...) may be
 declared once per workspace: a package cannot be split across files (see
-[Duplicate Declarations](#duplicate-declarations)):
+the *Duplicate Declarations* section):
 
 ```bash
 # Single file
@@ -122,13 +122,13 @@ at the supertype reference that closes it. A duplicate declaration is reported a
 name.
 
 If the same name is unresolved several times in one file it is reported once, at its first use.
-(The references written inside expressions — see [Linting](#linting) — are the exception: each
+(The references written inside expressions — see the *Linting* section — are the exception: each
 occurrence is reported at its own position.)
 
 `render` and `query` print the same lines for the diagnostics found while loading your model.
 They report the diagnostics and still produce their output. They exit with code 1 when any
 diagnostic is an error — a syntax error, or an unresolved reference when `--strict-unresolved` is
-given (see [What Lint Checks](#what-lint-checks)); by default an unresolved reference is a warning
+given (see the *What Lint Checks* section); by default an unresolved reference is a warning
 and does not change the exit code.
 For `query --format json`, those lines are still written to standard output before the JSON
 document, exactly as before.
@@ -150,7 +150,7 @@ sysml2tools lint "src/**/*.sysml"
 ```
 
 Diagnostic output includes file path, line, column, severity, and message, in the format
-described under [Diagnostic Format](#diagnostic-format):
+described under the *Diagnostic Format* section:
 
 ```text
 model.sysml(12,19): warning: Unresolved reference: 'VehicleSystem'
@@ -196,8 +196,8 @@ statement is not honored when resolving imports.
   `--strict-unresolved`, every `Unresolved reference` described above is an error too.
 - **Warnings** — the model parses but is incomplete, not portable, or inconsistent: cyclic
   specialization, a root-level name declared more than once (see
-  [Duplicate Declarations](#duplicate-declarations)), SysML2Tools-specific `render` selectors (see
-  [Choosing the Diagram Type](#choosing-the-diagram-type)), and, by default, every
+  the *Duplicate Declarations* section), SysML2Tools-specific `render` selectors (see
+  the *Choosing the Diagram Type* section), and, by default, every
   `Unresolved reference` described above. Warnings do not change the exit code.
 
 | Condition | Severity | `lint` exit code |
@@ -267,7 +267,7 @@ files, and 94 in 36 before feature chains were resolved), and each one is explai
 The corpus is also loaded as one workspace although its files are independent examples, so four of
 its files declare a root-level name that an earlier file already declares (for example
 `17.Control/Camera.sysml` declares `package Camera` while `CameraExample/Camera.sysml` declares
-`part def Camera`). Those are reported as [duplicate declaration](#duplicate-declarations) warnings,
+`part def Camera`). Those are reported as *duplicate declaration* warnings (see the *Duplicate Declarations* section),
 not as errors, and the later declaration is ignored.
 
 Dotted feature chains (`a.b.c`) and the synthetic action-node names resolve: each segment after the
@@ -278,7 +278,7 @@ are modeled for this purpose (so `producer.producerBehavior.publish.sentMessage`
 bare parameters (`in x : T;`, `out image;`), `timeslice`/`snapshot` usages, `perform`, `exhibit`,
 `include` and `assert` usages, the `effect` of a transition, every target of a multiple
 redefinition (`part :>> a :>> b`), and an anonymous usage that owns members. These members are
-**not drawn** in diagrams yet (see [Modifier and notation data on nodes](#modifier-and-notation-data-on-nodes)).
+**not drawn** in diagrams yet (see the *Modifier and notation data on nodes* section).
 The resolver also
 follows the implicit specializations of every definition and usage kind, so library members such as
 `self`, `start`, `shape`, and `annotatedElement` resolve without any explicit `:>`. The default is
@@ -294,7 +294,7 @@ these constructs, reporting each undeclared one at its own position:
   is not imported implicitly. The SysML2Tools extension selectors (`asGeneralDiagram`,
   `asStateTransitionDiagram`, `asActionFlowDiagram`, `asSequenceDiagram`, `asGridDiagram`) are
   accepted as written, but `lint` warns at the token that they are not standard SysML v2 (see
-  [Choosing the Diagram Type](#choosing-the-diagram-type)).
+  the *Choosing the Diagram Type* section).
 - A transition's `accept <payload>` — the payload type (`accept Sig`, `accept sig : Sig`), the
   `via` target, and `at`/`after`/`when` expressions.
 - A transition's `if <guard>` and an action-flow `if <guard> then` — the features named in the
@@ -335,7 +335,7 @@ sysml2tools render model.sysml --auto --output out --format svg
 
 A model with an unresolved reference is still rendered and the warnings are reported. With
 `--strict-unresolved` they are errors and the command exits with code 1 (see
-[What Lint Checks](#what-lint-checks)).
+the *What Lint Checks* section).
 
 ## `render` Options
 
@@ -505,7 +505,7 @@ implementation:
   recursive expose, and a bracket-filtered expose (`expose P::**[expr];`) draws only the selected
   elements, with their parts as rows. `--walk-depth` applies as everywhere: for a definition at the top
   level, `--walk-depth 1` and `--walk-depth 2` draw it with a trailing `…` row, and `--walk-depth 3`
-  draws its part nodes (see [Depth Limiting](#depth-limiting)).
+  draws its part nodes (see the *Depth Limiting* section).
 - An abstract definition has an italic name; an abstract usage is marked only by its keyword. A
   reference usage has a dashed outline. The names of boxes and sequence lifeline headers are drawn in
   regular weight, as in the SysML v2 graphical notation; the one exception is the header cells of a
@@ -712,7 +712,7 @@ entire workspace:
   - `expose X;` (bare MembershipExpose) — scopes to **`X` itself only**, not its containment
     subtree. When `X` is a package, the General View draws it as an empty package node. When `X` is
     a definition or a usage, the General View draws the part usages (and other node-kind usages) that
-    `X` owns as nodes joined to it (see [General View Notation](#general-view-notation)), even though
+    `X` owns as nodes joined to it (see the *General View Notation* section), even though
     they are not in `X`'s own scope; its nested definitions are not drawn. If `X`
     resolves to a usage (e.g. `part myVehicle : Vehicle;`) rather than a definition, its resolved
     type (`Vehicle`) is also included, itself only (not the type's subtree either).
@@ -1005,7 +1005,7 @@ exposes only `P`'s members (no package node); and `expose P::**;` exposes `P` an
 recursively (the package node containing its members). When a package is exposed alone in a view
 laid out as a General View, `render`
 prints an informational hint, located at the view's declaration in the same
-`file(line,col): severity:` form `lint` uses (see [Diagnostic Format](#diagnostic-format)):
+`file(line,col): severity:` form `lint` uses (see the *Diagnostic Format* section):
 
 ```text
 design-views.sysml(9,5): info: View 'SoftwareStructureView': 'expose BuildMark;' exposes the
@@ -1083,7 +1083,7 @@ the Markdown/JSON output shape; `query --help` (with no verb) shows a "typical w
 recommending `list`/`find` first to discover exact qualified names before using an
 element-scoped verb. `help query` and `help query <verb>` print the longer help cards of the
 command and of each verb, with examples that run against the sample model of
-`sysml2tools help sysml-models` (see [Built-in Help](#built-in-help)).
+`sysml2tools help sysml-models` (see the *Built-in Help* section).
 
 ```bash
 # What does this element depend on? (outgoing edges: supertypes, typing, imports)
