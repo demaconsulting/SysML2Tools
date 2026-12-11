@@ -298,11 +298,33 @@ public sealed class DiagramRenderer
         string viewName, LayoutTree layout, IRenderer renderer, RenderOptions options)
     {
         var stream = new MemoryStream();
+        try
+        {
+            return (stream, RenderInto(stream, viewName, layout, renderer, options));
+        }
+        catch
+        {
+            // The caller only takes ownership of the stream on success
+            stream.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Renders a laid-out view into <paramref name="stream"/>; see <see cref="RenderToStream"/>.</summary>
+    /// <param name="stream">The stream to render into; left positioned at its start.</param>
+    /// <param name="viewName">The view's display name, used in the scaling warning.</param>
+    /// <param name="layout">The laid-out view.</param>
+    /// <param name="renderer">The format renderer.</param>
+    /// <param name="options">The caller's render options.</param>
+    /// <returns>The scaling warning, or null when none applies.</returns>
+    private static string? RenderInto(
+        MemoryStream stream, string viewName, LayoutTree layout, IRenderer renderer, RenderOptions options)
+    {
         if (!string.Equals(renderer.MediaType, PngMediaType, StringComparison.OrdinalIgnoreCase))
         {
             renderer.Render(layout, options, stream);
             stream.Position = 0;
-            return (stream, null);
+            return null;
         }
 
         // Fit the layout's longest side to the backend limit before the first attempt
@@ -344,7 +366,7 @@ public sealed class DiagramRenderer
         stream.Position = 0;
         if (scale >= options.Scale)
         {
-            return (stream, null);
+            return null;
         }
 
         // Report the original and the actual scaled size (read from the PNG header, falling back to
@@ -356,7 +378,7 @@ public sealed class DiagramRenderer
         var warning =
             $"Diagram '{viewName}' ({originalWidth}×{originalHeight} px) exceeds the {MaxPngDimension} px PNG limit; " +
             $"scaled to {scaledWidth}×{scaledHeight} px. Use SVG or narrow the view.";
-        return (stream, warning);
+        return warning;
     }
 
     /// <summary>Reads the pixel size from the header chunk of a PNG stream.</summary>
