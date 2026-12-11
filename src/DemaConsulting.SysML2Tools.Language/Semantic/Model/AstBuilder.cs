@@ -803,13 +803,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
 
         // Collect the enumeration body (literal values) as children, mirroring VisitStateDefinition.
         // enumerationBody is NOT a single wrapping rule (unlike stateDefBody/definitionBody/
@@ -891,13 +891,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
 
         // Collect the action body (action usages and successions) as children. Action bodies use
         // CollectActionBodyChildren (not the generic CollectChildren) because resolving an
@@ -1242,13 +1242,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
 
         // Collect the state body (state usages and transitions) as children.
         _namespaceStack.Add(name);
@@ -1279,13 +1279,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
 
         // Synthesize one child SysmlFeatureNode (Name = null, FeatureKeyword = "constraint")
         // representing the definition's own calculationBody expression, so the definition's
@@ -1327,13 +1327,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
         var body = context.requirementBody();
 
         // Collect the requirement body (subject/constraint/actor/stakeholder members, plus any
@@ -1369,13 +1369,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
         // requirementDefinition), so it gets the same full body-collecting treatment.
         var decl = context.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
         var body = context.requirementBody();
 
         _namespaceStack.Add(name);
@@ -1454,13 +1454,14 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     public override SysmlNode? VisitCalculationUsage(SysMLv2Parser.CalculationUsageContext context)
     {
         var declaration = context.actionUsageDeclaration();
-        var name = GetDeclaredName(declaration?.usageDeclaration()?.identification());
-        if (name is null)
+        var usageDeclaration = declaration?.usageDeclaration();
+        var name = GetDeclaredName(usageDeclaration?.identification());
+        if (declaration is null || usageDeclaration is null || name is null)
         {
             return null;
         }
 
-        var specialization = ExtractSpecialization(declaration?.usageDeclaration()?.featureSpecializationPart());
+        var specialization = ExtractSpecialization(usageDeclaration.featureSpecializationPart());
 
         _namespaceStack.Add(name);
         var bodyChildren = CollectCalculationBodyChildren(context.calculationBody());
@@ -1476,8 +1477,8 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
                 Multiplicity = specialization.Multiplicity,
                 Children = Excluded(bodyChildren),
             },
-            declaration?.usageDeclaration(),
-            declaration?.valuePart());
+            usageDeclaration,
+            declaration.valuePart());
     }
 
     /// <summary>
@@ -1501,12 +1502,12 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = declaration?.usageDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (declaration is null || decl is null || name is null)
         {
             return null;
         }
 
-        var specialization = ExtractSpecialization(decl?.featureSpecializationPart());
+        var specialization = ExtractSpecialization(decl.featureSpecializationPart());
 
         _namespaceStack.Add(name);
         var bodyChildren = CollectCaseBodyChildren(caseBody);
@@ -1526,7 +1527,7 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
                 Children = Excluded(bodyChildren),
             },
             decl,
-            declaration?.valuePart());
+            declaration.valuePart());
     }
 
     /// <inheritdoc/>
@@ -2287,7 +2288,7 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
     {
         var decl = context.actionUsageDeclaration()?.usageDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
@@ -2297,7 +2298,7 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
         // Typing edge was ever recorded for state usages. This is necessary so
         // ReferenceResolver's inherited-pseudostate-feature fallback (start/done) can walk from
         // this usage to its state def and on to Actions::Action via the Supertype chain.
-        var specialization = ExtractSpecialization(decl?.featureSpecializationPart());
+        var specialization = ExtractSpecialization(decl.featureSpecializationPart());
 
         // Collect the state body (nested state usages and transitions) as children, mirroring
         // VisitStateDefinition. Anonymous ("state x;") usages have no body items to collect.
@@ -4380,10 +4381,16 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
         Func<(IReadOnlyList<SysmlNode> Children, IReadOnlyList<SysmlAnnotation> Annotations)> collectBody)
     {
         var identification = declaration?.featureIdentification();
-        var name = identification is null ? null : GetDeclaredName(identification);
-        var shortName = name is not null && identification?.LT() is not null
-            ? identification.name()[0].GetText()
-            : null;
+        string? name = null;
+        string? shortName = null;
+        if (identification is not null)
+        {
+            name = GetDeclaredName(identification);
+            if (name is not null && identification.LT() is not null)
+            {
+                shortName = identification.name()[0].GetText();
+            }
+        }
         var specialization = declaration?.featureSpecializationPart();
 
         if (name is not null)
@@ -4497,13 +4504,13 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
         Func<IReadOnlyList<SysmlNode>>? bodyCollector = null)
     {
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
 
         var qualifiedName = QualifyName(name);
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
         var verifiedRequirementNames = specializedBody is not null
             ? FindVerificationMembers(specializedBody)
             : Array.Empty<string>();
@@ -4543,7 +4550,7 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
 
         var decl = definition.definitionDeclaration();
         var name = GetDeclaredName(decl?.identification());
-        if (name is null)
+        if (decl is null || name is null)
         {
             return null;
         }
@@ -4551,7 +4558,7 @@ internal sealed class AstBuilder : SysMLv2ParserBaseVisitor<SysmlNode?>
         var qualifiedName = QualifyName(name);
 
         // Collect supertype names from subclassificationPart
-        var supertypeNames = GetSubclassificationSupertypes(decl?.subclassificationPart());
+        var supertypeNames = GetSubclassificationSupertypes(decl.subclassificationPart());
 
         // Collect body children
         _namespaceStack.Add(name);
