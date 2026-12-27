@@ -421,23 +421,23 @@ public static class FilterExpressionParser
         // its rightmost operand instead (see method remarks), keeping the leftmost operand as-is.
         if (leftOperands.Length == 2)
         {
-            var (connective, operatorText) = left switch
+            (BooleanConnective Connective, string OperatorText)? connectiveAndText = left switch
             {
                 _ when left.AND() is not null => (BooleanConnective.And, "and"),
                 _ when left.OR() is not null => (BooleanConnective.Or, "or"),
                 _ when left.XOR() is not null => (BooleanConnective.Xor, "xor"),
                 _ when left.AMP() is not null => (BooleanConnective.And, "&"),
                 _ when left.PIPE() is not null => (BooleanConnective.Or, "|"),
-                _ => ((BooleanConnective?)null, (string?)null),
+                _ => null,
             };
 
-            if (connective is { } c && operatorText is { } opText)
+            if (connectiveAndText is { } found)
             {
                 var leftmost = TryBuild(leftOperands[0], diagnostics);
                 var rightmost = BuildAttributeReadOnto(leftOperands[1], attributeName, diagnostics);
                 return leftmost is null || rightmost is null
                     ? null
-                    : new BooleanFilterExpression(c, opText, leftmost, rightmost);
+                    : new BooleanFilterExpression(found.Connective, found.OperatorText, leftmost, rightmost);
             }
         }
 

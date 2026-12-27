@@ -25,7 +25,8 @@ documentation collection is delivered as a final PDF artifact by one tool.
 ### Integration Pattern
 
 PrintMark is consumed as a dotnet tool restored from the tool manifest. Each documentation collection (build notes,
-code quality, review plan, review report, design, verification, user guide, requirements, and trace matrix) has a
+code quality, review plan, review report, design, verification, user guide, layout guide, requirements, and trace
+matrix) has a
 `printmark.yaml` project file; the build-docs job compiles each one with
 `dotnet printmark --project docs/{collection}/printmark.yaml --strict` and writes the PDF into `docs/generated/`.
 Paths in a project file are relative to the folder of the project file. The build does not run the self-validation of

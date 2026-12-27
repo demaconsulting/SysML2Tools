@@ -88,7 +88,7 @@ jobs:
       # tests and the integration-test job's self-validation have passed.
       - name: Run linters
         shell: pwsh
-        run: ./lint.ps1 -Check yamllint,textlint,lintmark,reqstream,versionmark,reviewmark,format
+        run: ./lint.ps1 -Check yamllint,textlint,lintmark,doc-sets,reqstream,versionmark,reviewmark,format
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
@@ -993,9 +993,36 @@ jobs:
           --results artifacts/fileassert-user-guide.trx
           user-guide
 
+      # === COMPILE LAYOUT GUIDE ===
+      # This section generates the Layout Guide, the algorithm reference of the layout pipeline, using PrintMark.
+      # FileAssert validates that the PDF output contains expected content.
+      # Downstream projects: Add any additional layout guide steps here.
+
+      - name: Create layout guide output directory
+        shell: bash
+        run: mkdir -p docs/layout/generated
+
+      - name: Generate Layout Guide PDF with PrintMark
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: >
+          dotnet printmark
+          --project docs/layout/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Tools Layout Guide.pdf"
+
+      - name: Assert Layout Guide Documents with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-layout.trx
+          layout
+
       # === FILEASSERT SELF-VALIDATION ===
-      # By this point PrintMark has produced 7 validated documents
-      # (Build Notes, Code Quality, Review Plan, Review Report, Design, Verification, User Guide),
+      # By this point PrintMark has produced 8 validated documents
+      # (Build Notes, Code Quality, Review Plan, Review Report, Design, Verification, User Guide, Layout Guide),
       # providing strong OTS evidence for the tool before ReqStream runs. FileAssert
       # self-validation confirms the assertion tool itself is operational.
       # Downstream projects: Add any additional FileAssert self-validation steps here.
@@ -1007,7 +1034,7 @@ jobs:
           --results artifacts/fileassert-self-validation.trx
 
       # === COMPILE REQUIREMENTS AND TRACE MATRIX ===
-      # This section generates the Requirements and Trace Matrix documents, the eighth and ninth of the nine
+      # This section generates the Requirements and Trace Matrix documents, the ninth and tenth of the ten
       # documents that PrintMark compiles. ReqStream self-validation runs here. The documents are produced in
       # two passes because the PrintMark evidence of these two collections can only exist after they are
       # compiled: pass 1 reports from all previously generated TRX evidence without enforcing, PrintMark compiles

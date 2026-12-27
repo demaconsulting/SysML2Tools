@@ -15,6 +15,9 @@
 - **tests**: `xUnit v3`, `Microsoft.Testing.Platform`, `{Subsystem}/{Unit}Tests.cs`,
   `{Subsystem}/{Subsystem}SubsystemTests.cs`, `ProgramTests.cs`, `IntegrationTests.cs`
 - **naming**: `SysML2Tools-{Item}-{Feature}`; `{Class}_{Method}_{Scenario}_{Result}`
+- **self-hosted-tool**: `dotnet run --project src/DemaConsulting.SysML2Tools.Tool -c Release -f net10.0 --`; the tool
+  is not pinned (CI uses the tool installed from the package it just built, via `SYSML2TOOLS_EXE`), and wherever
+  shared files say `dotnet sysml2tools` or that it is pinned, run this command instead
 
 # Project Structure
 
