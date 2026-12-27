@@ -50,6 +50,19 @@ sections:
           - SysML2Tools-OTS-SonarMark
           - SysML2Tools-OTS-SonarScanner-Analysis
 
+      - id: SysML2Tools-Quality-PackageSbom
+        title: Every package shall embed accurate, verifiable CycloneDX and SPDX SBOMs meeting NTIA minimum elements.
+        tags: [quality]
+        justification: |
+          Consumers inventory the components of a package from its SBOM, so the SBOM must describe every
+          component that the package ships. SbomMark generates the SBOMs of the Core, Language, Stdlib, and
+          Tool packages during packing, and verifies, checks, extracts, and reports them in CI. The SBOMs
+          are consumed by package users and release reviewers, not by tool callers. This grouping
+          requirement links the SbomMark OTS requirement to the quality root so it participates in orphan
+          detection without being falsely reported as disconnected from SysML2Tools functionality.
+        children:
+          - SysML2Tools-OTS-SbomMark
+
       - id: SysML2Tools-Quality-PeerReview
         title: The repository shall rely on ReviewMark to enforce peer-review tracking and reporting.
         tags: [quality]
@@ -66,19 +79,18 @@ sections:
           - SysML2Tools-OTS-ReviewMark-Enforce
 
       - id: SysML2Tools-Quality-DocumentationGeneration
-        title: The repository shall generate its HTML and PDF documentation, their diagrams, and the API reference of its libraries.
+        title: The repository shall generate its PDF documentation, their diagrams, and the API reference of its libraries.
         tags: [quality]
         justification: |
-          Documentation generation depends on Pandoc's format conversion,
-          WeasyPrint's PDF rendering, CanvasNet's diagram filter, and ApiMark's API
-          reference generation. This grouping requirement links those OTS
-          requirements to the quality root so they participate in orphan detection
+          Documentation generation depends on PrintMark's PDF compilation,
+          FileAssert's document validation, CanvasNet's hero image rendering, and
+          ApiMark's API reference generation. This grouping requirement links those
+          OTS requirements to the quality root so they participate in orphan detection
           without being falsely reported as disconnected from SysML2Tools
           functionality.
         children:
-          - SysML2Tools-OTS-Pandoc
-          - SysML2Tools-OTS-WeasyPrint
-          - SysML2Tools-OTS-CanvasNet-PandocFilter
+          - SysML2Tools-OTS-PrintMark
+          - SysML2Tools-OTS-CanvasNet-Render
           - SysML2Tools-OTS-ApiMark
 
       - id: SysML2Tools-Quality-RequirementsTraceability

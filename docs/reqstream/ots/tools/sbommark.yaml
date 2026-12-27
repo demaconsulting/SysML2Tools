@@ -1,0 +1,37 @@
+---
+# SbomMark OTS Software Requirements
+#
+# Requirements for the SbomMark tool that embeds a software bill of materials (SBOM) in every package.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SbomMark Requirements
+        requirements:
+          - id: SysML2Tools-OTS-SbomMark
+            title: >-
+              SbomMark shall embed CycloneDX and SPDX SBOMs in each package, verify them against the
+              package, extract them as standalone files, and report the dependencies they record.
+            justification: |
+              DemaConsulting.SbomMark.MSBuild runs during 'dotnet pack' and embeds a CycloneDX 1.6 and
+              an SPDX 2.3 SBOM in each of the four NuGet packages (the Core, Language, and Stdlib
+              libraries and the Tool), naming every shipped file under the component that brought it
+              and listing the packages that each one ships (ANTLR4, the DEMA Consulting rendering
+              libraries, HelpCards, and TestResults, and their dependencies), not only the direct
+              references. The DemaConsulting.SbomMark.Tool command 'sbommark' then verifies that the
+              SBOMs still describe the files of each package and checks them against a conformance
+              profile. It extracts the SBOMs as standalone files that the release attaches as assets,
+              and writes the dependency report, including the build-time components, for the Build
+              Notes. The tool's self-validation covers SBOM generation, package verification,
+              extraction, and the dependency report; FileAssert checks that every package built by CI
+              carries both SBOMs, that the extraction wrote one file of each format per package, and
+              that the Build Notes report lists the build-time components.
+            tags: [ots]
+            tests:
+              - SbomMarkTool_GenerateBothFormats
+              - SbomMarkTool_VerifyPackage
+              - SbomMarkTool_ExtractSidecars
+              - SbomMarkTool_ReportDependencies
+              - SbomMark_PackageSboms
+              - SbomMark_ExtractedSboms
+              - SbomMark_ReportBuildDependencies

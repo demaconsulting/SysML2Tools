@@ -1,0 +1,21 @@
+<Project>
+
+  <!-- SBOM settings shared by the four packages: SbomMark (DemaConsulting.SbomMark.MSBuild) embeds a CycloneDX 1.6 and an
+       SPDX 2.3 SBOM in each package on 'dotnet pack'. The package identity comes from the nuspec and the supplier
+       defaults to the authors. -->
+  <PropertyGroup>
+    <!-- Pack evaluates the NTIA 2021 profile, the same gate that CI applies with 'sbommark check'; CI reports the
+         BSI TR-03183-2 status separately, for information only -->
+    <SbomMarkConformance>ntia-2021</SbomMarkConformance>
+
+    <!-- The SBOM identity (SPDX documentNamespace and CycloneDX serialNumber) is random for every pack, under a namespace
+         base that this repository owns: the identity derived from the name and version alone would be shared by the
+         packages of the three CI operating systems and by every rebuild of a version, although their contents differ -->
+    <SbomMarkRandomIdentity>true</SbomMarkRandomIdentity>
+    <SbomMarkNamespaceBaseUri>https://github.com/demaconsulting/SysML2Tools/sbom</SbomMarkNamespaceBaseUri>
+
+    <!-- A stale license review (SBM3046, SBM3049) stays a visible warning, not a failed build on a dependency bump -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);SBM3046;SBM3049</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

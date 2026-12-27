@@ -52,6 +52,8 @@ jobs:
             10.x
             11.x
 
+      # The packages, their symbols packages, and their SBOMs extracted by SbomMark
+      # (DemaConsulting.SysML2Tools.<Package>.<version>.cdx.json and .spdx.json) all become release assets.
       - name: Download package artifacts
         uses: actions/download-artifact@v8
         with:
