@@ -239,7 +239,7 @@ implemented directly without re-spiking.
    `WriteError`s "workspace loading failed" and returns if `Workspace` is `null`. Load
    diagnostics are not printed; they are carried into the JSON `Diagnostics`.
 6. Builds the filtered `ExportResult` per **Command Semantics** above, including `--target`
-   subtree scoping (`WriteError`s "--target '<name>' was not found in the workspace" and
+   subtree scoping (`WriteError`s `--target '<name>' was not found in the workspace` and
    returns — no export produced — when the target does not resolve) and `--filter` narrowing
    (falling back to the unfiltered, `--target`-scoped result with a diagnostic and console
    warning on parse failure, rather than aborting).
@@ -277,7 +277,7 @@ the rationale).
   Consumers inspect `Diagnostics` to detect them.
 - `--target` does not resolve to a visible declaration (genuinely absent, or a
   standard-library declaration without `--include-stdlib`): `context.WriteError` reporting
-  "--target '<name>' was not found in the workspace"; `Context.ExitCode` becomes 1; no export
+  `--target '<name>' was not found in the workspace`; `Context.ExitCode` becomes 1; no export
   is produced. Both "absent" and "stdlib-hidden" cases intentionally share this one message —
   see **Target Scoping** above.
 - `--filter` fails to parse/evaluate: not a hard error — falls back to the unfiltered

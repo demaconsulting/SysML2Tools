@@ -11,10 +11,10 @@ sections:
           - id: SysML2Tools-OTS-FileAssert
             title: FileAssert shall validate generated documents against acceptance criteria.
             justification: |
-              DemaConsulting.FileAssert validates HTML and PDF documents produced during the
+              DemaConsulting.FileAssert validates PDF documents and SVG diagrams produced during the
               build, asserting that each document exists, has a non-trivial size, is structurally
-              valid, and contains expected content. It provides OTS evidence for Pandoc and
-              WeasyPrint and independently confirms file assertion is functioning. Self-validation
+              valid, and contains expected content. It provides OTS evidence for PrintMark
+              and independently confirms file assertion is functioning. Self-validation
               proves the tool itself is operational before ReqStream consumes the results.
             tags: [ots]
             tests:

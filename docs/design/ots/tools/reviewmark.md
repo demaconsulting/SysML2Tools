@@ -21,7 +21,7 @@ required for compliance, ensuring every file in every review-set has current rev
 ReviewMark is consumed as a dotnet tool restored from the tool manifest. It is used in several
 contexts:
 
-- `--plan` / `--report` generate the review plan and report documents that Pandoc compiles
+- `--plan` / `--report` generate the review plan and report documents that PrintMark compiles
 - `--lint` validates `.reviewmark.yaml` and is run in `lint.ps1`
 - `--elaborate` expands review-set file lists for use by the formal-review agent
 - `--enforce` enforces review currency and is run in the CI build, making stale evidence a

@@ -422,11 +422,11 @@ sections:
         title: >-
           GeneralViewLayoutStrategy shall connect the owning rendered box of each resolved
           Allocate edge's source endpoint to the owning rendered box of its target endpoint with
-          a solid line ending in an open chevron at the target, carrying a <c>«allocate»</c>
+          a solid line ending in an open chevron at the target, carrying a `«allocate»`
           midpoint label.
         justification: |
           `allocate A to B;` is the SysML v2 allocation relationship, drawn as a solid line with
-          an open arrowhead and an explicit <c>«allocate»</c> stereotype label distinguishing it
+          an open arrowhead and an explicit `«allocate»` stereotype label distinguishing it
           from an unlabeled, dashed Dependency edge that shares the same marker.
         tests:
           - GeneralViewLayoutStrategy_BuildLayout_Allocate_ProducesSolidChevronEdgeWithLabel
@@ -453,11 +453,11 @@ sections:
         title: >-
           GeneralViewLayoutStrategy shall connect the owning rendered box of each resolved
           Binding edge's source endpoint to the owning rendered box of its target endpoint with
-          a solid line and no end marker, carrying a <c>=</c> midpoint label.
+          a solid line and no end marker, carrying a `=` midpoint label.
         justification: |
           `bind A = B;` (a binding connector) asserts equality between its two connector ends;
           rendering it as a solid, unmarked line (matching `Connect`'s notation, since both are
-          connector-shaped relationships) with an explicit <c>=</c> midpoint label distinguishes
+          connector-shaped relationships) with an explicit `=` midpoint label distinguishes
           it from a plain `Connect` edge while preserving the shared connector notation.
         tests:
           - GeneralViewLayoutStrategy_BuildLayout_Binding_ProducesSolidEdgeWithEqualsLabel
@@ -467,7 +467,7 @@ sections:
           GeneralViewLayoutStrategy shall connect the nearest rendered box of each resolved
           satisfy or verify relationship's source to the nearest rendered box of the requirement
           with a solid line ending in an open arrowhead at the requirement, carrying a
-          <c>«satisfy»</c> or <c>«verify»</c> midpoint label.
+          `«satisfy»` or `«verify»` midpoint label.
         justification: |
           `satisfy` and `verify` relate a design element or a verification to the requirement it
           addresses and are drawn as solid lines with an open arrowhead and a keyword label in the
@@ -483,8 +483,8 @@ sections:
         title: >-
           GeneralViewLayoutStrategy shall connect the folder or box of each importing namespace to
           the folder or box of the namespace it imports with a dashed line ending in an open
-          arrowhead at the imported namespace, labeled <c>«import»</c> for a membership import,
-          <c>«import»*</c> for a namespace import, and <c>«import»**</c> for a recursive import,
+          arrowhead at the imported namespace, labeled `«import»` for a membership import,
+          `«import»*` for a namespace import, and `«import»**` for a recursive import,
           and shall draw one edge per distinct importer, imported namespace, and import kind
           (imports of different kinds between the same pair each keep their edge and label, an
           exact repeat draws one), and shall draw nothing for an import of the standard library,

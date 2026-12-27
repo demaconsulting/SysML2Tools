@@ -61,6 +61,7 @@ words:
   - colour
   - colours
   - contentfiles
+  - cyclonedx
   - daltskin
   - dcterms
   - dedup
@@ -115,19 +116,23 @@ words:
   - nestings
   - NETSDK
   - netstandard
+  - newpage
   - nonunique
   - Nonunique
   - normalised
   - noviews
+  - nullglob
   - optimise
   - optimised
   - opto
   - Opto
   - ordinally
   - pagetitle
+  - pdfa
   - posis
   - Precomputes
   - Premul
+  - printmark
   - pseudostate
   - Pseudostate
   - pseudostates
@@ -150,6 +155,8 @@ words:
   - sarif
   - Sarif
   - SARIF
+  - sbommark
+  - sboms
   - selfloop
   - Sensmetry
   - Setext
@@ -181,6 +188,7 @@ words:
   - uppercased
   - vdir
   - venv
+  - Visio
   - visualisation
   - VLSI
   - Werror

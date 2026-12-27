@@ -34,8 +34,8 @@ The following topics are out of scope:
 
 The runtime OTS software items whose integration design is covered are ANTLR4,
 DemaConsulting.Rendering, FileSystemGlobbing, HelpCards, and TestResults. The OTS tools are ApiMark,
-BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark,
-SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit, and YamlLint. The architecture model is linted
+BuildMark, CanvasNet, FileAssert, LintMark, PrintMark, ReqStream, ReviewMark, SarifMark, SbomMark, SonarMark,
+SonarScanner, TextLint, VersionMark, xUnit, and YamlLint. The architecture model is linted
 and rendered by the SysML2Tools tool built from this repository, which is not modeled as a dependency of itself.
 
 ## Software Structure

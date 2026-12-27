@@ -1,15 +1,144 @@
 ---
 # FileAssert document validation tests for SysML2Tools.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: sonarscanner, package, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: sonarscanner, package, sbommark, build-notes, code-quality, code-review, design, verification, user-guide, layout, requirements.
 #
-# NOTE: build-notes through user-guide tests provide OTS evidence for Pandoc and WeasyPrint
-# and run before ReqStream. The requirements tests run after ReqStream and validate the
-# final outputs, but do not contribute to OTS requirements evidence. The package tests run
+# NOTE: the sbommark tests run in the build job after 'dotnet pack' and 'sbommark extract' and provide the OTS
+# evidence that SbomMark embedded the CycloneDX and SPDX SBOMs in every package and extracted them as standalone
+# files (the SbomMark self-validation covers the rest of its functionality). The Build Notes assertion covers its
+# report.
+#
+# NOTE: build-notes through user-guide tests provide OTS evidence for PrintMark
+# and run before ReqStream. The requirements tests (Requirements and Trace Matrix) run in the
+# two-pass requirements section of the build-docs job: their first run, after ReqStream pass 1,
+# also provides OTS evidence for PrintMark that the final ReqStream --enforce consumes, and a second
+# run validates the final documents. The package tests run
 # after `dotnet pack` in the build job and validate the packed NuGet packages (and provide the ApiMark evidence).
 # The sonarscanner test runs after the SonarScanner 'end' step and provides the SonarScanner evidence.
 
 tests:
+
+  # --- SBOMS EMBEDDED IN THE PACKAGES ---
+  # SbomMark reads the restore graph of each packed project, so the SBOM of the Tool lists the packages that it brings
+  # in (ANTLR4, HelpCards, TestResults, and the rendering libraries), not only the direct references.
+
+  - name: SbomMark_PackageSboms
+    description: "SbomMark embedded a CycloneDX 1.6 and an SPDX 2.3 SBOM in each of the four packages"
+    tags: [sbommark]
+    files:
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Core.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+                - contains: "pkg:nuget/DemaConsulting.Rendering.Layout@"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Language.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+                - contains: "pkg:nuget/Antlr4.Runtime.Standard@"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Stdlib.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Tool.*.nupkg"
+        count: 1
+        zip:
+          files:
+            - pattern: "_manifest/cyclonedx_1.6/manifest.cdx.json"
+              count: 1
+              text:
+                - contains: "CycloneDX"
+                - contains: "pkg:nuget/Antlr4.Runtime.Standard@"
+                - contains: "pkg:nuget/DemaConsulting.HelpCards@"
+                - contains: "pkg:nuget/DemaConsulting.TestResults@"
+            - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
+              count: 1
+              text:
+                - contains: "SPDX-2.3"
+
+  - name: SbomMark_ExtractedSboms
+    description: "SbomMark extracted one standalone CycloneDX and one SPDX SBOM named after each package"
+    tags: [sbommark]
+    files:
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Core.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.sysml2tools.core@"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Core.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SysML2Tools.Core"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Language.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.sysml2tools.language@"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Language.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SysML2Tools.Language"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Stdlib.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.sysml2tools.stdlib@"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Stdlib.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SysML2Tools.Stdlib"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Tool.*.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/demaconsulting.sysml2tools.tool@"
+      - pattern: "artifacts/packages/DemaConsulting.SysML2Tools.Tool.*.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "DemaConsulting.SysML2Tools.Tool"
+
+  # --- SBOM DEPENDENCY REPORT ---
+  # The Build Notes include the SbomMark dependency report of the released Tool package, with its build-time components.
+
+  - name: SbomMark_ReportBuildDependencies
+    description: "The SbomMark dependency report lists the shipped and the build-time components of the Tool package"
+    tags: [build-notes]
+    files:
+      - pattern: "docs/build_notes/generated/sbom.md"
+        count: 1
+        text:
+          - contains: "Dependency Report"
+          - contains: "Shipped Components"
+          - contains: "Build-Time and Development Dependencies"
+          - contains: "Microsoft.SourceLink.GitHub"
 
   # --- SONARSCANNER ANALYSIS ---
 
@@ -88,20 +217,8 @@ tests:
 
   # --- BUILD NOTES ---
 
-  - name: Pandoc_BuildNotesHtml
-    description: "Build Notes HTML was generated by Pandoc"
-    tags: [build-notes]
-    files:
-      - pattern: "docs/build_notes/generated/build_notes.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Build Notes"
-
-  - name: WeasyPrint_BuildNotesPdf
-    description: "Build Notes PDF was generated by WeasyPrint"
+  - name: PrintMark_BuildNotesPdf
+    description: "Build Notes PDF was generated by PrintMark"
     tags: [build-notes]
     files:
       - pattern: "docs/generated/SysML2Tools Build Notes.pdf"
@@ -118,23 +235,13 @@ tests:
             min: 1
           text:
             - contains: "Build Notes"
+            - contains: "Dependency Report"
+            - contains: "Shipped Components"
 
   # --- CODE QUALITY ---
 
-  - name: Pandoc_CodeQualityHtml
-    description: "Code Quality HTML was generated by Pandoc"
-    tags: [code-quality]
-    files:
-      - pattern: "docs/code_quality/generated/quality.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "CodeQL"
-
-  - name: WeasyPrint_CodeQualityPdf
-    description: "Code Quality PDF was generated by WeasyPrint"
+  - name: PrintMark_CodeQualityPdf
+    description: "Code Quality PDF was generated by PrintMark"
     tags: [code-quality]
     files:
       - pattern: "docs/generated/SysML2Tools Code Quality.pdf"
@@ -154,20 +261,8 @@ tests:
 
   # --- CODE REVIEW PLAN ---
 
-  - name: Pandoc_ReviewPlanHtml
-    description: "Code Review Plan HTML was generated by Pandoc"
-    tags: [code-review]
-    files:
-      - pattern: "docs/code_review_plan/generated/plan.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Review Plan"
-
-  - name: WeasyPrint_ReviewPlanPdf
-    description: "Code Review Plan PDF was generated by WeasyPrint"
+  - name: PrintMark_ReviewPlanPdf
+    description: "Code Review Plan PDF was generated by PrintMark"
     tags: [code-review]
     files:
       - pattern: "docs/generated/SysML2Tools Review Plan.pdf"
@@ -187,20 +282,8 @@ tests:
 
   # --- CODE REVIEW REPORT ---
 
-  - name: Pandoc_ReviewReportHtml
-    description: "Code Review Report HTML was generated by Pandoc"
-    tags: [code-review]
-    files:
-      - pattern: "docs/code_review_report/generated/report.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Review Report"
-
-  - name: WeasyPrint_ReviewReportPdf
-    description: "Code Review Report PDF was generated by WeasyPrint"
+  - name: PrintMark_ReviewReportPdf
+    description: "Code Review Report PDF was generated by PrintMark"
     tags: [code-review]
     files:
       - pattern: "docs/generated/SysML2Tools Review Report.pdf"
@@ -248,20 +331,8 @@ tests:
           - query: "//*[local-name()='svg']"
             count: 1
 
-  - name: Pandoc_DesignHtml
-    description: "Design HTML was generated by Pandoc"
-    tags: [design]
-    files:
-      - pattern: "docs/design/generated/design.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Design"
-
-  - name: WeasyPrint_DesignPdf
-    description: "Design PDF was generated by WeasyPrint"
+  - name: PrintMark_DesignPdf
+    description: "Design PDF was generated by PrintMark"
     tags: [design]
     files:
       - pattern: "docs/generated/SysML2Tools Software Design.pdf"
@@ -278,23 +349,13 @@ tests:
             min: 3
           text:
             - contains: "Design"
+            # PrintMark writes the placeholder "[Image: ...]" for a diagram it cannot find or read
+            - does-not-contain-regex: '\[Image:'
 
   # --- VERIFICATION DOCUMENT ---
 
-  - name: Pandoc_VerificationHtml
-    description: "Verification HTML was generated by Pandoc"
-    tags: [verification]
-    files:
-      - pattern: "docs/verification/generated/verification.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Verification"
-
-  - name: WeasyPrint_VerificationPdf
-    description: "Verification PDF was generated by WeasyPrint"
+  - name: PrintMark_VerificationPdf
+    description: "Verification PDF was generated by PrintMark"
     tags: [verification]
     files:
       - pattern: "docs/generated/SysML2Tools Software Verification Design.pdf"
@@ -314,20 +375,8 @@ tests:
 
   # --- USER GUIDE ---
 
-  - name: Pandoc_UserGuideHtml
-    description: "User Guide HTML was generated by Pandoc"
-    tags: [user-guide]
-    files:
-      - pattern: "docs/user_guide/generated/user_guide.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "User Guide"
-
-  - name: WeasyPrint_UserGuidePdf
-    description: "User Guide PDF was generated by WeasyPrint"
+  - name: PrintMark_UserGuidePdf
+    description: "User Guide PDF was generated by PrintMark"
     tags: [user-guide]
     files:
       - pattern: "docs/generated/SysML2Tools User Guide.pdf"
@@ -344,24 +393,38 @@ tests:
             min: 3
           text:
             - contains: "User Guide"
+            # PrintMark writes the placeholder "[Image: ...]" for a picture it cannot find or read
+            - does-not-contain-regex: '\[Image:'
+
+  # --- LAYOUT GUIDE ---
+
+  - name: PrintMark_LayoutGuidePdf
+    description: "Layout Guide PDF was generated by PrintMark"
+    tags: [layout]
+    files:
+      - pattern: "docs/generated/SysML2Tools Layout Guide.pdf"
+        count: 1
+        pdf:
+          metadata:
+            - field: "Title"
+              contains: "Layout Guide"
+            - field: "Author"
+              contains: "DEMA Consulting"
+            - field: "Subject"
+              contains: "layout pipeline"
+          pages:
+            min: 3
+          text:
+            - contains: "Layout"
+            # PrintMark writes the placeholder "[Image: ...]" for a picture it cannot find or read
+            - does-not-contain-regex: '\[Image:'
 
   # --- REQUIREMENTS DOCUMENT ---
-  # Note: these tests run after ReqStream and do not contribute to OTS requirements evidence.
+  # Note: this test first runs after ReqStream pass 1 and is OTS evidence for PrintMark; the final ReqStream
+  # --enforce consumes it, and a second run validates the final document.
 
-  - name: Pandoc_RequirementsHtml
-    description: "Requirements HTML was generated by Pandoc"
-    tags: [requirements]
-    files:
-      - pattern: "docs/requirements_doc/generated/requirements.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Requirements"
-
-  - name: WeasyPrint_RequirementsPdf
-    description: "Requirements PDF was generated by WeasyPrint"
+  - name: PrintMark_RequirementsPdf
+    description: "Requirements PDF was generated by PrintMark"
     tags: [requirements]
     files:
       - pattern: "docs/generated/SysML2Tools Requirements.pdf"
@@ -380,22 +443,11 @@ tests:
             - contains: "Requirements"
 
   # --- TRACE MATRIX ---
-  # Note: these tests run after ReqStream and do not contribute to OTS requirements evidence.
+  # Note: this test first runs after ReqStream pass 1 and is OTS evidence for PrintMark; the final ReqStream
+  # --enforce consumes it, and a second run validates the final document.
 
-  - name: Pandoc_TraceMatrixHtml
-    description: "Trace Matrix HTML was generated by Pandoc"
-    tags: [requirements]
-    files:
-      - pattern: "docs/requirements_report/generated/trace_matrix.html"
-        count: 1
-        html:
-          - query: "//head/title"
-            count: 1
-        text:
-          - contains: "Trace Matrix"
-
-  - name: WeasyPrint_TraceMatrixPdf
-    description: "Trace Matrix PDF was generated by WeasyPrint"
+  - name: PrintMark_TraceMatrixPdf
+    description: "Trace Matrix PDF was generated by PrintMark"
     tags: [requirements]
     files:
       - pattern: "docs/generated/SysML2Tools Trace Matrix.pdf"

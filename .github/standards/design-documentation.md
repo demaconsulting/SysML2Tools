@@ -100,7 +100,8 @@ For each Shared Package, create `docs/design/shared/{package-name}.md` (`##` hea
 # Writing Guidelines
 
 - Use Mermaid diagrams to supplement (not replace) text
-- Use verbal cross-references ("see *Parser Design*") - not markdown hyperlinks (break in PDF)
+- Use verbal cross-references ("see *Parser Design*") - not markdown hyperlinks (links work only within the one
+  compiled PDF; see `technical-documentation.md`)
 - Provide sufficient detail for formal code review
 
 # Quality Checks

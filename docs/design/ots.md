@@ -38,18 +38,18 @@ itself.
 
 - ApiMark (*tools/apimark.md*) — API reference generator for the library packages
 - BuildMark (*tools/buildmark.md*) — build-notes documentation tool
-- CanvasNet (*tools/canvasnet.md*) — Pandoc filter that renders the document diagrams
+- CanvasNet (*tools/canvasnet.md*) — hero image rendering and comparison tool
 - FileAssert (*tools/fileassert.md*) — document and package assertion tool
 - LintMark (*tools/lintmark.md*) — Markdown lint and auto-fix tool
-- Pandoc (*tools/pandoc.md*) — Markdown-to-HTML conversion tool
+- PrintMark (*tools/printmark.md*) — Markdown-to-PDF document compiler
 - ReqStream (*tools/reqstream.md*) — requirements traceability tool
 - ReviewMark (*tools/reviewmark.md*) — file review enforcement tool
 - SarifMark (*tools/sarifmark.md*) — SARIF report conversion tool
+- SbomMark (*tools/sbommark.md*) — package SBOM generation and checking tool
 - SonarMark (*tools/sonarmark.md*) — SonarCloud quality report tool
 - SonarScanner (*tools/sonarscanner.md*) — SonarCloud analysis submission tool
 - TextLint (*tools/textlint.md*) — spell-checking tool
 - VersionMark (*tools/versionmark.md*) — tool-version documentation tool
-- WeasyPrint (*tools/weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*tools/xunit.md*) — unit-testing framework
 - YamlLint (*tools/yamllint.md*) — YAML lint and auto-fix tool
 

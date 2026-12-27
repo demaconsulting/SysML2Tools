@@ -16,10 +16,10 @@ BuildMark is verified by two complementary layers of evidence. First, the CI pip
 BuildMark's built-in self-validation suite against mock data and records results for ReqStream.
 
 Second, the pipeline invokes BuildMark with live GitHub Actions metadata to generate
-`docs/build_notes/generated/build_notes.md`. Pandoc then converts this file to HTML; if the
-file were absent or malformed, Pandoc would fail. WeasyPrint renders the HTML to a PDF/A
-artifact, and FileAssert asserts the PDF exists, has content, and contains expected text
-(`WeasyPrint_BuildNotesPdf`). A CI build failure at any step in this chain is evidence that
+`docs/build_notes/generated/build_notes.md`. PrintMark then compiles this file into a PDF/A
+artifact; if the file were absent or malformed, the compilation would fail or the content assertions
+would not hold. FileAssert asserts the PDF exists, has content, and contains expected text
+(`PrintMark_BuildNotesPdf`). A CI build failure at any step in this chain is evidence that
 BuildMark did not produce the required output.
 
 ### Test Scenarios
