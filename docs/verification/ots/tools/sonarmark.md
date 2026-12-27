@@ -18,10 +18,10 @@ SonarMark's built-in self-validation suite against mock SonarCloud data and reco
 for ReqStream.
 
 Second, the pipeline invokes SonarMark against the live SonarCloud API to generate
-`docs/code_quality/generated/sonar-quality.md`. Pandoc converts this file (along with the
-SarifMark output) to HTML; if the file were absent or malformed, Pandoc would fail. WeasyPrint
-renders the result to PDF and FileAssert asserts the PDF contains expected content
-(`WeasyPrint_CodeQualityPdf`). A CI build failure at any step is evidence that SonarMark did
+`docs/code_quality/generated/sonar-quality.md`. PrintMark compiles this file (along with the
+SarifMark output) to a PDF; if the file were absent or malformed, the compilation would fail or the
+content assertions would not hold. FileAssert asserts the PDF contains expected content
+(`PrintMark_CodeQualityPdf`). A CI build failure at any step is evidence that SonarMark did
 not retrieve and render quality data correctly.
 
 ### Test Scenarios

@@ -1,0 +1,32 @@
+---
+# PrintMark OTS Software Requirements
+#
+# Requirements for the PrintMark document compilation tool functionality.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: PrintMark Requirements
+        requirements:
+          - id: SysML2Tools-OTS-PrintMark
+            title: PrintMark shall compile Markdown document collections to valid PDF documents.
+            justification: |
+              DemaConsulting.PrintMark.Tool compiles the Markdown source of each documentation
+              collection directly to a PDF document as part of the documentation build pipeline,
+              drawing the diagrams and pictures of the Markdown itself, including the SVG views that
+              SysML2Tools renders for the design document. FileAssert validates that each generated
+              PDF file exists, carries the expected title, author, and subject metadata, contains at
+              least one page, and includes expected document content in the rendered text. Passing
+              FileAssert assertions for each document type proves PrintMark executed correctly and
+              produced meaningful output.
+            tags: [ots]
+            tests:
+              - PrintMark_BuildNotesPdf
+              - PrintMark_CodeQualityPdf
+              - PrintMark_ReviewPlanPdf
+              - PrintMark_ReviewReportPdf
+              - PrintMark_DesignPdf
+              - PrintMark_VerificationPdf
+              - PrintMark_UserGuidePdf
+              - PrintMark_RequirementsPdf
+              - PrintMark_TraceMatrixPdf

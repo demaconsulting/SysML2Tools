@@ -60,7 +60,7 @@ sections:
           When a view declares a render target of asTreeDiagram, asInterconnectionDiagram,
           asGeneralDiagram, asStateTransitionDiagram, asActionFlowDiagram, asSequenceDiagram, or
           asGridDiagram (the standard asTreeDiagram and asInterconnectionDiagram optionally qualified as
-          Views::<name>), DiagramTypeRouter shall select the
+          `Views::<name>`), DiagramTypeRouter shall select the
           corresponding layout strategy, taking precedence over its view definition and the
           name/supertype heuristic.
         justification: |
@@ -72,7 +72,7 @@ sections:
           asGridDiagram) give every remaining layout strategy the same explicit,
           precedence-taking dispatch path already enjoyed by asTreeDiagram/
           asInterconnectionDiagram, and are the exact-match tokens the dynamic (ad-hoc) view CLI
-          feature (<c>render --view-type &lt;kind&gt; --view-target &lt;name&gt;</c>) relies on
+          feature (`render --view-type <kind> --view-target <name>`) relies on
           to select a layout strategy independently of the target's own name.
         tests:
           - GetStrategy_RenderAsTreeDiagram_ReturnsBrowserStrategy

@@ -178,7 +178,7 @@ sections:
 
       - id: SysML2Tools-Tool-Export-Target
         title: >-
-          The export command shall accept --target <qualified-name> restricting output to the
+          The export command shall accept `--target <qualified-name>` restricting output to the
           containment subtree rooted at that element (expanding a usage/feature target to also
           include its resolved type's subtree), reporting a clear "not found" error — with no
           export produced — when the name does not resolve to a visible declaration (either
@@ -200,7 +200,7 @@ sections:
 
       - id: SysML2Tools-Tool-Export-Filter
         title: >-
-          The export command shall accept --filter <expr> narrowing exported declarations and
+          The export command shall accept `--filter <expr>` narrowing exported declarations and
           edges using the Phase 1 filter-expression subset (Language.Filtering), applied after
           --target scoping (narrowing the target-scoped set further when both are supplied, or
           the whole stdlib-filtered workspace when --target is absent); an unparsable or

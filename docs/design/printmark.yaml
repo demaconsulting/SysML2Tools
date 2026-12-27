@@ -1,0 +1,95 @@
+---
+# SysML2 Tools Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - sysml2-tools-language.md
+      - sysml2-tools-language/parser.md
+      - sysml2-tools-language/parser/workspace-parser.md
+      - sysml2-tools-language/parser/internal/sysml-diagnostic-listener.md
+      - sysml2-tools-language/semantic.md
+      - sysml2-tools-language/semantic/workspace-loader.md
+      - sysml2-tools-language/semantic/ast-serializer.md
+      - sysml2-tools-language/semantic/ast-deserializer.md
+      - sysml2-tools-language/semantic/model.md
+      - sysml2-tools-language/semantic/model/sysml-node.md
+      - sysml2-tools-language/semantic/model/sysml-edge.md
+      - sysml2-tools-language/semantic/model/sysml-annotation.md
+      - sysml2-tools-language/semantic/model/semantic-index.md
+      - sysml2-tools-language/semantic/model/symbol-table.md
+      - sysml2-tools-language/semantic/model/ast-builder.md
+      - sysml2-tools-language/semantic/model/reference-resolver.md
+      - sysml2-tools-language/semantic/model/name-resolver.md
+      - sysml2-tools-language/semantic/model/supertype-walker.md
+      - sysml2-tools-language/filtering.md
+      - sysml2-tools-language/filtering/filter-expression-evaluator.md
+      - sysml2-tools-stdlib.md
+      - sysml2-tools-stdlib/stdlib-provider.md
+      - sysml2-tools-core.md
+      - sysml2-tools-core/layout.md
+      - sysml2-tools-core/layout/internal.md
+      - sysml2-tools-core/layout/internal/general-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/interconnection-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/state-transition-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/action-flow-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/sequence-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/grid-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/browser-view-layout-strategy.md
+      - sysml2-tools-core/layout/internal/expose-scope-resolver.md
+      - sysml2-tools-core/layout/internal/layout-warnings.md
+      - sysml2-tools-core/layout/internal/layered-placement.md
+      - sysml2-tools-core/rendering.md
+      - sysml2-tools-core/rendering/diagram-renderer.md
+      - sysml2-tools-core/rendering/internal.md
+      - sysml2-tools-core/rendering/internal/diagram-type-router.md
+      - sysml2-tools-core/rendering/internal/dynamic-view-synthesizer.md
+      - sysml2-tools-core/query.md
+      - sysml2-tools-core/io.md
+      - sysml2-tools-core/io/glob-file-collector.md
+      - sysml2-tools-tool.md
+      - sysml2-tools-tool/program.md
+      - sysml2-tools-tool/cli.md
+      - sysml2-tools-tool/cli/context.md
+      - sysml2-tools-tool/cli/help-command.md
+      - sysml2-tools-tool/lint.md
+      - sysml2-tools-tool/render.md
+      - sysml2-tools-tool/query.md
+      - sysml2-tools-tool/export.md
+      - sysml2-tools-tool/self-test.md
+      - sysml2-tools-tool/self-test/validation.md
+      - sysml2-tools-tool/utilities.md
+      - sysml2-tools-tool/utilities/path-helpers.md
+      - sysml2-tools-tool/utilities/diagnostic-formatter.md
+      - ots.md
+      - ots/antlr4.md
+      - ots/dema-rendering.md
+      - ots/file-system-globbing.md
+      - ots/help-cards.md
+      - ots/test-results.md
+      - ots/tools/apimark.md
+      - ots/tools/buildmark.md
+      - ots/tools/canvasnet.md
+      - ots/tools/fileassert.md
+      - ots/tools/lintmark.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/reviewmark.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/textlint.md
+      - ots/tools/versionmark.md
+      - ots/tools/xunit.md
+      - ots/tools/yamllint.md

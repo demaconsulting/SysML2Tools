@@ -13,15 +13,15 @@ self-validation.
 
 - File existence and size assertions
 - Text content assertions
-- HTML structure assertions
+- XML structure assertions (SVG diagrams)
 - PDF content assertions
 - Built-in self-validation suite (`--validate`)
 
 ### Integration Pattern
 
-FileAssert is consumed as a dotnet tool restored from the tool manifest. After each Pandoc and
-WeasyPrint document-generation step in the CI pipeline, `dotnet fileassert --results <file>.trx`
-asserts the generated HTML and PDF documents and records results for ReqStream. Tool qualification
+FileAssert is consumed as a dotnet tool restored from the tool manifest. After each PrintMark
+document-generation step in the CI pipeline, `dotnet fileassert --results <file>.trx`
+asserts the generated PDF documents and records results for ReqStream. Tool qualification
 evidence is produced by `dotnet fileassert --validate --results
 artifacts/fileassert-self-validation.trx`. Each invocation is a single process call with no
 persistent state.

@@ -19,7 +19,7 @@ project does not maintain release notes by hand.
 
 BuildMark is consumed as a dotnet tool restored from the tool manifest. In the CI documentation
 build it is invoked with live GitHub Actions metadata via `dotnet buildmark ... --output` to
-produce `docs/build_notes/generated/build_notes.md`, which Pandoc then converts to HTML. Tool
+produce `docs/build_notes/generated/build_notes.md`, which PrintMark then compiles into the Build Notes PDF. Tool
 qualification evidence is produced by `dotnet buildmark --validate --results
 artifacts/buildmark-self-validation.trx`, whose results are consumed by ReqStream. No
 initialization or disposal beyond a single process invocation is required.

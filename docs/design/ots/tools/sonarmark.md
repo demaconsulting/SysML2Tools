@@ -19,6 +19,6 @@ quality results in the project's documentation artifacts.
 
 SonarMark is consumed as a dotnet tool restored from the tool manifest. In the CI pipeline it
 retrieves quality-gate and metrics data from SonarCloud and renders the markdown code-quality
-report that Pandoc compiles. Tool qualification evidence is produced by `dotnet sonarmark
+report that PrintMark compiles. Tool qualification evidence is produced by `dotnet sonarmark
 --validate --results artifacts/sonarmark-self-validation.trx`. Each invocation is a single process
 call with no persistent state.

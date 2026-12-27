@@ -20,7 +20,7 @@ results.
 Second, the pipeline invokes `reqstream --enforce` with `requirements.yaml` and all TRX
 test-evidence files accumulated during the build. ReqStream generates `requirements.md`,
 `justifications.md`, and `trace_matrix.md`. If ReqStream failed or produced no output, the
-subsequent Pandoc step would fail, breaking the CI build. Additionally, `--enforce` exits
+subsequent PrintMark step would fail, breaking the CI build. Additionally, `--enforce` exits
 non-zero if any requirement lacks test evidence, which would also fail the build. A passing
 CI build proves ReqStream correctly processed the project's real requirements and found
 complete test coverage.

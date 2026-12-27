@@ -60,7 +60,7 @@ shape. Tests run against the tool's target framework.
   subtree); edges require both endpoints (when the source is non-null) to lie within the
   subtree.
 - An unresolvable `--target` (genuinely absent, or a standard-library declaration without
-  `--include-stdlib`) reports "--target '<name>' was not found in the workspace" with exit
+  `--include-stdlib`) reports `--target '<name>' was not found in the workspace` with exit
   code 1 and no export produced; both cases share the same message.
 - `--filter <expr>` narrows the exported declarations/edges using the Phase 1
   filter-expression subset, applied after `--target` scoping (or over the whole

@@ -1,0 +1,23 @@
+---
+# SysML2 Tools Layout Guide, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: layout
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - design-goals.md
+      - constraints.md
+      - algorithm-overview.md
+      - detailed-algorithm.md
+      - layout-engines.md
+      - per-view-analysis.md
+      - scalability.md
+      - design-decisions.md

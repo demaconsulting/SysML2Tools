@@ -28,9 +28,9 @@ sections:
               ANTLR4 runtime shall report syntax errors via the registered error
               listener interface.
             justification: |
-              IAntlrErrorListener<T> is the ANTLR4 extension point for collecting lexer
+              `IAntlrErrorListener<T>` is the ANTLR4 extension point for collecting lexer
               and parser errors. SysmlDiagnosticListener implements both
-              IAntlrErrorListener<int> (lexer) and IAntlrErrorListener<IToken> (parser).
+              `IAntlrErrorListener<int>` (lexer) and `IAntlrErrorListener<IToken>` (parser).
               Passing error-path tests confirm the runtime invokes the registered listener
               for invalid input.
             tags: [ots]
